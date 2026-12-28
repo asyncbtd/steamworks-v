@@ -192,6 +192,52 @@ pub const callback_networking_messages_session_request = 1251
 pub const callback_networking_messages_session_failed = 1252
 // callback_networking_relay_network_status is issued when Steam Datagram Relay status changes.
 pub const callback_networking_relay_network_status = 1281
+// callback_html_browser_ready is issued when an HTML browser is ready.
+pub const callback_html_browser_ready = 4501
+// callback_html_needs_paint is issued when an HTML browser needs a paint.
+pub const callback_html_needs_paint = 4502
+// callback_html_start_request is issued when an HTML browser wants to navigate.
+pub const callback_html_start_request = 4503
+// callback_html_close_browser is issued when an HTML browser asks to close.
+pub const callback_html_close_browser = 4504
+// callback_html_url_changed is issued when an HTML browser URL changes.
+pub const callback_html_url_changed = 4505
+// callback_html_finished_request is issued when an HTML page finishes loading.
+pub const callback_html_finished_request = 4506
+// callback_html_open_link_in_new_tab is issued when an HTML page opens a link in a new tab.
+pub const callback_html_open_link_in_new_tab = 4507
+// callback_html_changed_title is issued when an HTML page title changes.
+pub const callback_html_changed_title = 4508
+// callback_html_search_results is issued when an HTML find operation completes.
+pub const callback_html_search_results = 4509
+// callback_html_can_go_back_and_forward is issued when HTML history navigation availability changes.
+pub const callback_html_can_go_back_and_forward = 4510
+// callback_html_horizontal_scroll is issued when HTML horizontal scroll state changes.
+pub const callback_html_horizontal_scroll = 4511
+// callback_html_vertical_scroll is issued when HTML vertical scroll state changes.
+pub const callback_html_vertical_scroll = 4512
+// callback_html_link_at_position is issued when an HTML link query completes.
+pub const callback_html_link_at_position = 4513
+// callback_html_js_alert is issued when an HTML page shows a JavaScript alert.
+pub const callback_html_js_alert = 4514
+// callback_html_js_confirm is issued when an HTML page shows a JavaScript confirm dialog.
+pub const callback_html_js_confirm = 4515
+// callback_html_file_open_dialog is issued when an HTML page opens a file dialog.
+pub const callback_html_file_open_dialog = 4516
+// callback_html_new_window is issued when an HTML page tries to open a new window.
+pub const callback_html_new_window = 4521
+// callback_html_set_cursor is issued when an HTML browser requests a cursor change.
+pub const callback_html_set_cursor = 4522
+// callback_html_status_text is issued when an HTML browser reports status text.
+pub const callback_html_status_text = 4523
+// callback_html_show_tooltip is issued when an HTML browser shows a tooltip.
+pub const callback_html_show_tooltip = 4524
+// callback_html_update_tooltip is issued when an HTML browser updates a tooltip.
+pub const callback_html_update_tooltip = 4525
+// callback_html_hide_tooltip is issued when an HTML browser hides a tooltip.
+pub const callback_html_hide_tooltip = 4526
+// callback_html_browser_restarted is issued when an HTML browser restarts after a failure.
+pub const callback_html_browser_restarted = 4527
 
 // Callback is a Steamworks event delivered by run_callbacks.
 pub struct Callback {
@@ -606,6 +652,169 @@ pub:
 pub struct NetworkingMessagesSessionFailed {
 pub:
 	info NetworkingConnectionInfo
+}
+
+// HTMLBrowserReady is the typed payload of callback_html_browser_ready.
+pub struct HTMLBrowserReady {
+pub:
+	browser u32
+}
+
+// HTMLNeedsPaint is the typed payload of callback_html_needs_paint.
+pub struct HTMLNeedsPaint {
+pub:
+	browser     u32
+	bgra        []u8
+	wide        u32
+	tall        u32
+	update_x    u32
+	update_y    u32
+	update_wide u32
+	update_tall u32
+	scroll_x    u32
+	scroll_y    u32
+	page_scale  f32
+	page_serial u32
+}
+
+// HTMLStartRequest is the typed payload of callback_html_start_request.
+pub struct HTMLStartRequest {
+pub:
+	browser     u32
+	url         string
+	target      string
+	post_data   string
+	is_redirect bool
+}
+
+// HTMLCloseBrowser is the typed payload of callback_html_close_browser.
+pub struct HTMLCloseBrowser {
+pub:
+	browser u32
+}
+
+// HTMLURLChanged is the typed payload of callback_html_url_changed.
+pub struct HTMLURLChanged {
+pub:
+	browser        u32
+	url            string
+	post_data      string
+	is_redirect    bool
+	page_title     string
+	new_navigation bool
+}
+
+// HTMLFinishedRequest is the typed payload of callback_html_finished_request.
+pub struct HTMLFinishedRequest {
+pub:
+	browser    u32
+	url        string
+	page_title string
+}
+
+// HTMLOpenLinkInNewTab is the typed payload of callback_html_open_link_in_new_tab.
+pub struct HTMLOpenLinkInNewTab {
+pub:
+	browser u32
+	url     string
+}
+
+// HTMLChangedTitle is the typed payload of callback_html_changed_title.
+pub struct HTMLChangedTitle {
+pub:
+	browser u32
+	title   string
+}
+
+// HTMLSearchResults is the typed payload of callback_html_search_results.
+pub struct HTMLSearchResults {
+pub:
+	browser       u32
+	results       u32
+	current_match u32
+}
+
+// HTMLCanGoBackAndForward is the typed payload of callback_html_can_go_back_and_forward.
+pub struct HTMLCanGoBackAndForward {
+pub:
+	browser        u32
+	can_go_back    bool
+	can_go_forward bool
+}
+
+// HTMLScroll is the typed payload of HTML horizontal and vertical scroll callbacks.
+pub struct HTMLScroll {
+pub:
+	browser        u32
+	scroll_max     u32
+	scroll_current u32
+	page_scale     f32
+	visible        bool
+	page_size      u32
+}
+
+// HTMLLinkAtPosition is the typed payload of callback_html_link_at_position.
+pub struct HTMLLinkAtPosition {
+pub:
+	browser   u32
+	x         u32
+	y         u32
+	url       string
+	input     bool
+	live_link bool
+}
+
+// HTMLJSDialog is the typed payload of HTML JavaScript alert and confirm callbacks.
+pub struct HTMLJSDialog {
+pub:
+	browser u32
+	message string
+}
+
+// HTMLFileOpenDialog is the typed payload of callback_html_file_open_dialog.
+pub struct HTMLFileOpenDialog {
+pub:
+	browser      u32
+	title        string
+	initial_file string
+}
+
+// HTMLNewWindow is the typed payload of callback_html_new_window.
+pub struct HTMLNewWindow {
+pub:
+	browser u32
+	url     string
+	x       u32
+	y       u32
+	wide    u32
+	tall    u32
+}
+
+// HTMLSetCursor is the typed payload of callback_html_set_cursor.
+pub struct HTMLSetCursor {
+pub:
+	browser u32
+	cursor  u32
+}
+
+// HTMLStatusText is the typed payload of HTML status and tooltip callbacks.
+pub struct HTMLStatusText {
+pub:
+	browser u32
+	message string
+}
+
+// HTMLHideToolTip is the typed payload of callback_html_hide_tooltip.
+pub struct HTMLHideToolTip {
+pub:
+	browser u32
+}
+
+// HTMLBrowserRestarted is the typed payload of callback_html_browser_restarted.
+pub struct HTMLBrowserRestarted {
+pub:
+	browser     u32
+	old_browser u32
 }
 
 // UGCQueryCompleted is the typed payload of callback_ugc_query_completed.
@@ -1716,6 +1925,245 @@ pub fn (callback Callback) networking_relay_network_status() ?NetworkingRelaySta
 	}
 }
 
+// html_browser_ready parses an HTML_BrowserReady_t payload.
+pub fn (callback Callback) html_browser_ready() ?HTMLBrowserReady {
+	if callback.id != callback_html_browser_ready || callback.data.len < 4 {
+		return none
+	}
+	return HTMLBrowserReady{
+		browser: callback_u32(callback.data, 0)
+	}
+}
+
+// html_needs_paint parses an HTML_NeedsPaint_t payload.
+pub fn (callback Callback) html_needs_paint() ?HTMLNeedsPaint {
+	if callback.id != callback_html_needs_paint || callback.data.len < 52 {
+		return none
+	}
+	wide := callback_u32(callback.data, 12)
+	tall := callback_u32(callback.data, 16)
+	return HTMLNeedsPaint{
+		browser:     callback_u32(callback.data, 0)
+		bgra:        callback_html_bytes(callback.data, 4, int(wide * tall * 4))
+		wide:        wide
+		tall:        tall
+		update_x:    callback_u32(callback.data, 20)
+		update_y:    callback_u32(callback.data, 24)
+		update_wide: callback_u32(callback.data, 28)
+		update_tall: callback_u32(callback.data, 32)
+		scroll_x:    callback_u32(callback.data, 36)
+		scroll_y:    callback_u32(callback.data, 40)
+		page_scale:  callback_f32(callback.data, 44)
+		page_serial: callback_u32(callback.data, 48)
+	}
+}
+
+// html_start_request parses an HTML_StartRequest_t payload.
+pub fn (callback Callback) html_start_request() ?HTMLStartRequest {
+	if callback.id != callback_html_start_request || callback.data.len < 29 {
+		return none
+	}
+	return HTMLStartRequest{
+		browser:     callback_u32(callback.data, 0)
+		url:         callback_html_string(callback.data, 4)
+		target:      callback_html_string(callback.data, 12)
+		post_data:   callback_html_string(callback.data, 20)
+		is_redirect: callback.data[28] != 0
+	}
+}
+
+// html_close_browser parses an HTML_CloseBrowser_t payload.
+pub fn (callback Callback) html_close_browser() ?HTMLCloseBrowser {
+	if callback.id != callback_html_close_browser || callback.data.len < 4 {
+		return none
+	}
+	return HTMLCloseBrowser{
+		browser: callback_u32(callback.data, 0)
+	}
+}
+
+// html_url_changed parses an HTML_URLChanged_t payload.
+pub fn (callback Callback) html_url_changed() ?HTMLURLChanged {
+	if callback.id != callback_html_url_changed || callback.data.len < 33 {
+		return none
+	}
+	return HTMLURLChanged{
+		browser:        callback_u32(callback.data, 0)
+		url:            callback_html_string(callback.data, 4)
+		post_data:      callback_html_string(callback.data, 12)
+		is_redirect:    callback.data[20] != 0
+		page_title:     callback_html_string(callback.data, 24)
+		new_navigation: callback.data[32] != 0
+	}
+}
+
+// html_finished_request parses an HTML_FinishedRequest_t payload.
+pub fn (callback Callback) html_finished_request() ?HTMLFinishedRequest {
+	if callback.id != callback_html_finished_request || callback.data.len < 20 {
+		return none
+	}
+	return HTMLFinishedRequest{
+		browser:    callback_u32(callback.data, 0)
+		url:        callback_html_string(callback.data, 4)
+		page_title: callback_html_string(callback.data, 12)
+	}
+}
+
+// html_open_link_in_new_tab parses an HTML_OpenLinkInNewTab_t payload.
+pub fn (callback Callback) html_open_link_in_new_tab() ?HTMLOpenLinkInNewTab {
+	if callback.id != callback_html_open_link_in_new_tab || callback.data.len < 12 {
+		return none
+	}
+	return HTMLOpenLinkInNewTab{
+		browser: callback_u32(callback.data, 0)
+		url:     callback_html_string(callback.data, 4)
+	}
+}
+
+// html_changed_title parses an HTML_ChangedTitle_t payload.
+pub fn (callback Callback) html_changed_title() ?HTMLChangedTitle {
+	if callback.id != callback_html_changed_title || callback.data.len < 12 {
+		return none
+	}
+	return HTMLChangedTitle{
+		browser: callback_u32(callback.data, 0)
+		title:   callback_html_string(callback.data, 4)
+	}
+}
+
+// html_search_results parses an HTML_SearchResults_t payload.
+pub fn (callback Callback) html_search_results() ?HTMLSearchResults {
+	if callback.id != callback_html_search_results || callback.data.len < 12 {
+		return none
+	}
+	return HTMLSearchResults{
+		browser:       callback_u32(callback.data, 0)
+		results:       callback_u32(callback.data, 4)
+		current_match: callback_u32(callback.data, 8)
+	}
+}
+
+// html_can_go_back_and_forward parses an HTML_CanGoBackAndForward_t payload.
+pub fn (callback Callback) html_can_go_back_and_forward() ?HTMLCanGoBackAndForward {
+	if callback.id != callback_html_can_go_back_and_forward || callback.data.len < 6 {
+		return none
+	}
+	return HTMLCanGoBackAndForward{
+		browser:        callback_u32(callback.data, 0)
+		can_go_back:    callback.data[4] != 0
+		can_go_forward: callback.data[5] != 0
+	}
+}
+
+// html_horizontal_scroll parses an HTML_HorizontalScroll_t payload.
+pub fn (callback Callback) html_horizontal_scroll() ?HTMLScroll {
+	return callback.html_scroll(callback_html_horizontal_scroll)
+}
+
+// html_vertical_scroll parses an HTML_VerticalScroll_t payload.
+pub fn (callback Callback) html_vertical_scroll() ?HTMLScroll {
+	return callback.html_scroll(callback_html_vertical_scroll)
+}
+
+// html_link_at_position parses an HTML_LinkAtPosition_t payload.
+pub fn (callback Callback) html_link_at_position() ?HTMLLinkAtPosition {
+	if callback.id != callback_html_link_at_position || callback.data.len < 22 {
+		return none
+	}
+	return HTMLLinkAtPosition{
+		browser:   callback_u32(callback.data, 0)
+		x:         callback_u32(callback.data, 4)
+		y:         callback_u32(callback.data, 8)
+		url:       callback_html_string(callback.data, 12)
+		input:     callback.data[20] != 0
+		live_link: callback.data[21] != 0
+	}
+}
+
+// html_js_alert parses an HTML_JSAlert_t payload.
+pub fn (callback Callback) html_js_alert() ?HTMLJSDialog {
+	return callback.html_js_dialog(callback_html_js_alert)
+}
+
+// html_js_confirm parses an HTML_JSConfirm_t payload.
+pub fn (callback Callback) html_js_confirm() ?HTMLJSDialog {
+	return callback.html_js_dialog(callback_html_js_confirm)
+}
+
+// html_file_open_dialog parses an HTML_FileOpenDialog_t payload.
+pub fn (callback Callback) html_file_open_dialog() ?HTMLFileOpenDialog {
+	if callback.id != callback_html_file_open_dialog || callback.data.len < 20 {
+		return none
+	}
+	return HTMLFileOpenDialog{
+		browser:      callback_u32(callback.data, 0)
+		title:        callback_html_string(callback.data, 4)
+		initial_file: callback_html_string(callback.data, 12)
+	}
+}
+
+// html_new_window parses an HTML_NewWindow_t payload.
+pub fn (callback Callback) html_new_window() ?HTMLNewWindow {
+	if callback.id != callback_html_new_window || callback.data.len < 32 {
+		return none
+	}
+	return HTMLNewWindow{
+		browser: callback_u32(callback.data, 0)
+		url:     callback_html_string(callback.data, 4)
+		x:       callback_u32(callback.data, 12)
+		y:       callback_u32(callback.data, 16)
+		wide:    callback_u32(callback.data, 20)
+		tall:    callback_u32(callback.data, 24)
+	}
+}
+
+// html_set_cursor parses an HTML_SetCursor_t payload.
+pub fn (callback Callback) html_set_cursor() ?HTMLSetCursor {
+	if callback.id != callback_html_set_cursor || callback.data.len < 8 {
+		return none
+	}
+	return HTMLSetCursor{
+		browser: callback_u32(callback.data, 0)
+		cursor:  callback_u32(callback.data, 4)
+	}
+}
+
+// html_status_text parses an HTML_StatusText_t payload.
+pub fn (callback Callback) html_status_text() ?HTMLStatusText {
+	return callback.html_status(callback_html_status_text)
+}
+
+// html_show_tooltip parses an HTML_ShowToolTip_t payload.
+pub fn (callback Callback) html_show_tooltip() ?HTMLStatusText {
+	return callback.html_status(callback_html_show_tooltip)
+}
+
+// html_update_tooltip parses an HTML_UpdateToolTip_t payload.
+pub fn (callback Callback) html_update_tooltip() ?HTMLStatusText {
+	return callback.html_status(callback_html_update_tooltip)
+}
+
+// html_hide_tooltip parses an HTML_HideToolTip_t payload.
+pub fn (callback Callback) html_hide_tooltip() ?HTMLHideToolTip {
+	if callback.id != callback_html_hide_tooltip || callback.data.len < 4 {
+		return none
+	}
+	return HTMLHideToolTip{
+		browser: callback_u32(callback.data, 0)
+	}
+}
+
+// html_browser_restarted parses an HTML_BrowserRestarted_t payload.
+pub fn (callback Callback) html_browser_restarted() ?HTMLBrowserRestarted {
+	if callback.id != callback_html_browser_restarted || callback.data.len < 8 {
+		return none
+	}
+	return HTMLBrowserRestarted{
+		browser:     callback_u32(callback.data, 0)
+		old_browser: callback_u32(callback.data, 4)
+	}
+}
+
 // workshop_eula_status parses a WorkshopEULAStatus_t payload.
 pub fn (callback Callback) workshop_eula_status() ?WorkshopEULAStatus {
 	if callback.id != callback_workshop_eula_status || callback.data.len < 18 {
@@ -1794,7 +2242,7 @@ fn dispatch_callbacks() {
 
 fn deliver_callback(pipe i32, msg voidptr) {
 	callback_id := int(C.steam_callback_msg_id(msg))
-	payload := copy_callback_payload(msg)
+	payload := stabilize_callback_payload(callback_id, copy_callback_payload(msg))
 	if callback_id == callback_api_call_completed {
 		deliver_api_call_result(pipe, C.steam_callback_msg_user(msg), payload)
 		return
@@ -1821,7 +2269,8 @@ fn deliver_api_call_result(pipe i32, user i32, payload []u8) {
 	if !ok || failed {
 		return
 	}
-	queue_callback(user, int(completed.callback), result)
+	queue_callback(user, int(completed.callback), stabilize_callback_payload(int(completed.callback),
+		result))
 }
 
 fn queue_callback(user i32, callback_id int, payload []u8) {
@@ -1864,6 +2313,154 @@ fn callback_u64(data []u8, offset int) u64 {
 
 fn callback_f32(data []u8, offset int) f32 {
 	return unsafe { *(&f32(u64(data.data) + u64(offset))) }
+}
+
+fn (callback Callback) html_scroll(id int) ?HTMLScroll {
+	if callback.id != id || callback.data.len < 24 {
+		return none
+	}
+	return HTMLScroll{
+		browser:        callback_u32(callback.data, 0)
+		scroll_max:     callback_u32(callback.data, 4)
+		scroll_current: callback_u32(callback.data, 8)
+		page_scale:     callback_f32(callback.data, 12)
+		visible:        callback.data[16] != 0
+		page_size:      callback_u32(callback.data, 20)
+	}
+}
+
+fn (callback Callback) html_js_dialog(id int) ?HTMLJSDialog {
+	if callback.id != id || callback.data.len < 12 {
+		return none
+	}
+	return HTMLJSDialog{
+		browser: callback_u32(callback.data, 0)
+		message: callback_html_string(callback.data, 4)
+	}
+}
+
+fn (callback Callback) html_status(id int) ?HTMLStatusText {
+	if callback.id != id || callback.data.len < 12 {
+		return none
+	}
+	return HTMLStatusText{
+		browser: callback_u32(callback.data, 0)
+		message: callback_html_string(callback.data, 4)
+	}
+}
+
+fn stabilize_callback_payload(callback_id int, data []u8) []u8 {
+	if callback_id < callback_html_browser_ready || callback_id > callback_html_browser_restarted {
+		return data
+	}
+	mut out := data.clone()
+	match callback_id {
+		callback_html_needs_paint {
+			if out.len >= 52 {
+				wide := callback_u32(out, 12)
+				tall := callback_u32(out, 16)
+				stabilize_html_bytes(mut out, 4, int(wide * tall * 4))
+			}
+		}
+		callback_html_start_request {
+			stabilize_html_string(mut out, 4)
+			stabilize_html_string(mut out, 12)
+			stabilize_html_string(mut out, 20)
+		}
+		callback_html_url_changed {
+			stabilize_html_string(mut out, 4)
+			stabilize_html_string(mut out, 12)
+			stabilize_html_string(mut out, 24)
+		}
+		callback_html_finished_request {
+			stabilize_html_string(mut out, 4)
+			stabilize_html_string(mut out, 12)
+		}
+		callback_html_open_link_in_new_tab, callback_html_changed_title, callback_html_js_alert,
+		callback_html_js_confirm, callback_html_status_text, callback_html_show_tooltip,
+		callback_html_update_tooltip {
+			stabilize_html_string(mut out, 4)
+		}
+		callback_html_link_at_position {
+			stabilize_html_string(mut out, 12)
+		}
+		callback_html_file_open_dialog {
+			stabilize_html_string(mut out, 4)
+			stabilize_html_string(mut out, 12)
+		}
+		callback_html_new_window {
+			stabilize_html_string(mut out, 4)
+		}
+		else {}
+	}
+	return out
+}
+
+fn stabilize_html_string(mut data []u8, offset int) {
+	if data.len < offset + 8 {
+		return
+	}
+	text := callback_html_string(data, offset)
+	stabilize_html_bytes(mut data, offset, text.len + 1)
+	if text.len > 0 {
+		start := data.len - text.len - 1
+		for i, ch in text.bytes() {
+			data[start + i] = ch
+		}
+	}
+}
+
+fn stabilize_html_bytes(mut data []u8, offset int, size int) {
+	if data.len < offset + 8 || size <= 0 {
+		return
+	}
+	copied := callback_html_bytes(data, offset, size)
+	start := data.len
+	data << copied
+	if copied.len < size {
+		data << []u8{len: size - copied.len}
+	}
+	unsafe {
+		*(&u64(u64(data.data) + u64(offset))) = u64(start)
+	}
+}
+
+fn callback_html_string(data []u8, offset int) string {
+	if data.len < offset + 8 {
+		return ''
+	}
+	loc := callback_u64(data, offset)
+	if loc == 0 {
+		return ''
+	}
+	if loc < u64(data.len) {
+		return callback_string(data, int(loc), data.len - int(loc))
+	}
+	return unsafe { native_cstring(&char(voidptr(loc))) }
+}
+
+fn callback_html_bytes(data []u8, offset int, size int) []u8 {
+	if data.len < offset + 8 {
+		return []u8{}
+	}
+	loc := callback_u64(data, offset)
+	if loc == 0 {
+		return []u8{}
+	}
+	if loc < u64(data.len) {
+		start := int(loc)
+		if size <= 0 {
+			return callback_string(data, start, data.len - start).bytes()
+		}
+		end := if start + size < data.len { start + size } else { data.len }
+		return data[start..end].clone()
+	}
+	ptr := voidptr(loc)
+	if size <= 0 {
+		text := unsafe { native_cstring(&char(ptr)) }
+		return text.bytes()
+	}
+	return copy_bytes(ptr, size)
 }
 
 fn callback_string(data []u8, offset int, max int) string {

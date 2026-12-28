@@ -180,6 +180,18 @@ pub const callback_ugc_item_deleted = 3417
 pub const callback_ugc_subscribed_items_changed = 3418
 // callback_workshop_eula_status is issued when the Workshop EULA status is retrieved.
 pub const callback_workshop_eula_status = 3420
+// callback_net_connection_status_changed is issued when a networking connection changes state.
+pub const callback_net_connection_status_changed = 1221
+// callback_net_authentication_status is issued when networking authentication status changes.
+pub const callback_net_authentication_status = 1222
+// callback_net_fake_ip_result is issued when a FakeIP allocation request completes.
+pub const callback_net_fake_ip_result = 1223
+// callback_networking_messages_session_request is issued when a remote host wants a messages session.
+pub const callback_networking_messages_session_request = 1251
+// callback_networking_messages_session_failed is issued when a messages session fails.
+pub const callback_networking_messages_session_failed = 1252
+// callback_networking_relay_network_status is issued when Steam Datagram Relay status changes.
+pub const callback_networking_relay_network_status = 1281
 
 // Callback is a Steamworks event delivered by run_callbacks.
 pub struct Callback {
@@ -567,6 +579,33 @@ pub struct TimelineEventRecordingExists {
 pub:
 	event_id         u64
 	recording_exists bool
+}
+
+// NetConnectionStatusChanged is the typed payload of callback_net_connection_status_changed.
+pub struct NetConnectionStatusChanged {
+pub:
+	connection u32
+	info       NetworkingConnectionInfo
+	old_state  i32
+}
+
+// NetAuthenticationStatus is the typed payload of callback_net_authentication_status.
+pub struct NetAuthenticationStatus {
+pub:
+	availability i32
+	debug_msg    string
+}
+
+// NetworkingMessagesSessionRequest is the typed payload of callback_networking_messages_session_request.
+pub struct NetworkingMessagesSessionRequest {
+pub:
+	identity_remote NetworkingIdentity
+}
+
+// NetworkingMessagesSessionFailed is the typed payload of callback_networking_messages_session_failed.
+pub struct NetworkingMessagesSessionFailed {
+pub:
+	info NetworkingConnectionInfo
 }
 
 // UGCQueryCompleted is the typed payload of callback_ugc_query_completed.
@@ -1612,6 +1651,71 @@ pub fn (callback Callback) ugc_subscribed_items_changed() ?UGCSubscribedItemsCha
 	}
 }
 
+// net_connection_status_changed parses a SteamNetConnectionStatusChangedCallback_t payload.
+pub fn (callback Callback) net_connection_status_changed() ?NetConnectionStatusChanged {
+	if callback.id != callback_net_connection_status_changed || callback.data.len < 704 {
+		return none
+	}
+	return NetConnectionStatusChanged{
+		connection: callback_u32(callback.data, 0)
+		info:       parse_networking_connection_info(callback.data, 4)
+		old_state:  callback_i32(callback.data, 700)
+	}
+}
+
+// net_authentication_status parses a SteamNetAuthenticationStatus_t payload.
+pub fn (callback Callback) net_authentication_status() ?NetAuthenticationStatus {
+	if callback.id != callback_net_authentication_status || callback.data.len < 260 {
+		return none
+	}
+	return NetAuthenticationStatus{
+		availability: callback_i32(callback.data, 0)
+		debug_msg:    callback_string(callback.data, 4, 256)
+	}
+}
+
+// net_fake_ip_result parses a SteamNetworkingFakeIPResult_t payload.
+pub fn (callback Callback) net_fake_ip_result() ?NetworkingFakeIPResult {
+	if callback.id != callback_net_fake_ip_result || callback.data.len < 160 {
+		return none
+	}
+	return parse_networking_fake_ip_result(callback.data)
+}
+
+// networking_messages_session_request parses a SteamNetworkingMessagesSessionRequest_t payload.
+pub fn (callback Callback) networking_messages_session_request() ?NetworkingMessagesSessionRequest {
+	if callback.id != callback_networking_messages_session_request || callback.data.len < 136 {
+		return none
+	}
+	return NetworkingMessagesSessionRequest{
+		identity_remote: parse_networking_identity(callback.data, 0)
+	}
+}
+
+// networking_messages_session_failed parses a SteamNetworkingMessagesSessionFailed_t payload.
+pub fn (callback Callback) networking_messages_session_failed() ?NetworkingMessagesSessionFailed {
+	if callback.id != callback_networking_messages_session_failed || callback.data.len < 696 {
+		return none
+	}
+	return NetworkingMessagesSessionFailed{
+		info: parse_networking_connection_info(callback.data, 0)
+	}
+}
+
+// networking_relay_network_status parses a SteamRelayNetworkStatus_t payload.
+pub fn (callback Callback) networking_relay_network_status() ?NetworkingRelayStatus {
+	if callback.id != callback_networking_relay_network_status || callback.data.len < 272 {
+		return none
+	}
+	return NetworkingRelayStatus{
+		availability:            callback_i32(callback.data, 0)
+		ping_measurement_active: callback_i32(callback.data, 4) != 0
+		network_config:          callback_i32(callback.data, 8)
+		any_relay:               callback_i32(callback.data, 12)
+		debug_msg:               callback_string(callback.data, 16, 256)
+	}
+}
+
 // workshop_eula_status parses a WorkshopEULAStatus_t payload.
 pub fn (callback Callback) workshop_eula_status() ?WorkshopEULAStatus {
 	if callback.id != callback_workshop_eula_status || callback.data.len < 18 {
@@ -1738,8 +1842,16 @@ fn copy_bytes(param voidptr, size int) []u8 {
 	return data
 }
 
+fn callback_u16(data []u8, offset int) u16 {
+	return unsafe { *(&u16(u64(data.data) + u64(offset))) }
+}
+
 fn callback_u32(data []u8, offset int) u32 {
 	return unsafe { *(&u32(u64(data.data) + u64(offset))) }
+}
+
+fn callback_i64(data []u8, offset int) i64 {
+	return unsafe { *(&i64(u64(data.data) + u64(offset))) }
 }
 
 fn callback_i32(data []u8, offset int) i32 {

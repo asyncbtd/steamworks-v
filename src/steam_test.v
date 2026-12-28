@@ -1037,6 +1037,314 @@ fn test_user_api_requires_initialize() {
 	if _ := get_downloaded_ugc_items() {
 		assert false, 'get_downloaded_ugc_items should fail before initialize'
 	}
+	if _ := create_listen_socket_ip(NetworkingIPAddr{}, []NetworkingConfigValue{}) {
+		assert false, 'create_listen_socket_ip should fail before initialize'
+	}
+	if _ := connect_by_ip_address(NetworkingIPAddr{}, []NetworkingConfigValue{}) {
+		assert false, 'connect_by_ip_address should fail before initialize'
+	}
+	if _ := create_listen_socket_p2p(0, []NetworkingConfigValue{}) {
+		assert false, 'create_listen_socket_p2p should fail before initialize'
+	}
+	if _ := connect_p2p(NetworkingIdentity{}, 0, []NetworkingConfigValue{}) {
+		assert false, 'connect_p2p should fail before initialize'
+	}
+	if _ := accept_net_connection(0) {
+		assert false, 'accept_net_connection should fail before initialize'
+	}
+	if _ := close_net_connection(0, net_connection_end_app_generic, '', false) {
+		assert false, 'close_net_connection should fail before initialize'
+	}
+	if _ := close_listen_socket(0) {
+		assert false, 'close_listen_socket should fail before initialize'
+	}
+	if _ := set_connection_user_data(0, 0) {
+		assert false, 'set_connection_user_data should fail before initialize'
+	}
+	if _ := get_connection_user_data(0) {
+		assert false, 'get_connection_user_data should fail before initialize'
+	}
+	if _ := set_connection_name(0, 'name') {
+		assert false, 'set_connection_name should fail before initialize'
+	}
+	if _ := get_connection_name(0) {
+		assert false, 'get_connection_name should fail before initialize'
+	}
+	if _ := send_message_to_connection(0, [u8(1)], net_send_reliable) {
+		assert false, 'send_message_to_connection should fail before initialize'
+	}
+	if _ := send_networking_messages([u64(1)], false) {
+		assert false, 'send_networking_messages should fail before initialize'
+	}
+	if _ := flush_messages_on_connection(0) {
+		assert false, 'flush_messages_on_connection should fail before initialize'
+	}
+	if _ := receive_messages_on_connection(0, 1) {
+		assert false, 'receive_messages_on_connection should fail before initialize'
+	}
+	if _ := get_connection_info(0) {
+		assert false, 'get_connection_info should fail before initialize'
+	}
+	if _ := get_connection_real_time_status(0, 0) {
+		assert false, 'get_connection_real_time_status should fail before initialize'
+	}
+	if _ := get_connection_lane_status(0, 1) {
+		assert false, 'get_connection_lane_status should fail before initialize'
+	}
+	if _ := get_detailed_connection_status(0) {
+		assert false, 'get_detailed_connection_status should fail before initialize'
+	}
+	if _ := get_listen_socket_address(0) {
+		assert false, 'get_listen_socket_address should fail before initialize'
+	}
+	if _ := create_socket_pair(false) {
+		assert false, 'create_socket_pair should fail before initialize'
+	}
+	if _ := configure_connection_lanes(0, [0], [u16(1)]) {
+		assert false, 'configure_connection_lanes should fail before initialize'
+	}
+	if _ := get_networking_identity() {
+		assert false, 'get_networking_identity should fail before initialize'
+	}
+	if _ := init_networking_authentication() {
+		assert false, 'init_networking_authentication should fail before initialize'
+	}
+	if _ := get_networking_authentication_status() {
+		assert false, 'get_networking_authentication_status should fail before initialize'
+	}
+	if _ := create_poll_group() {
+		assert false, 'create_poll_group should fail before initialize'
+	}
+	if _ := destroy_poll_group(0) {
+		assert false, 'destroy_poll_group should fail before initialize'
+	}
+	if _ := set_connection_poll_group(0, 0) {
+		assert false, 'set_connection_poll_group should fail before initialize'
+	}
+	if _ := receive_messages_on_poll_group(0, 1) {
+		assert false, 'receive_messages_on_poll_group should fail before initialize'
+	}
+	if _ := received_relay_auth_ticket([u8(1)]) {
+		assert false, 'received_relay_auth_ticket should fail before initialize'
+	}
+	if _ := find_relay_auth_ticket_for_server(NetworkingIdentity{}, 0) {
+		assert false, 'find_relay_auth_ticket_for_server should fail before initialize'
+	}
+	if _ := connect_to_hosted_dedicated_server(NetworkingIdentity{}, 0, []NetworkingConfigValue{}) {
+		assert false, 'connect_to_hosted_dedicated_server should fail before initialize'
+	}
+	if _ := get_hosted_dedicated_server_port() {
+		assert false, 'get_hosted_dedicated_server_port should fail before initialize'
+	}
+	if _ := get_hosted_dedicated_server_pop_id() {
+		assert false, 'get_hosted_dedicated_server_pop_id should fail before initialize'
+	}
+	if _ := get_hosted_dedicated_server_address() {
+		assert false, 'get_hosted_dedicated_server_address should fail before initialize'
+	}
+	if _ := get_hosted_dedicated_server_pop_id_from_address() {
+		assert false, 'get_hosted_dedicated_server_pop_id_from_address should fail before initialize'
+	}
+	if _ := create_hosted_dedicated_server_listen_socket(0, []NetworkingConfigValue{}) {
+		assert false, 'create_hosted_dedicated_server_listen_socket should fail before initialize'
+	}
+	if _ := get_game_coordinator_server_login([]u8{}) {
+		assert false, 'get_game_coordinator_server_login should fail before initialize'
+	}
+	if _ := connect_p2p_custom_signaling(unsafe { nil }, NetworkingIdentity{}, 0, []NetworkingConfigValue{}) {
+		assert false, 'connect_p2p_custom_signaling should fail before initialize'
+	}
+	if _ := received_p2p_custom_signal([u8(1)], unsafe { nil }) {
+		assert false, 'received_p2p_custom_signal should fail before initialize'
+	}
+	if _ := get_networking_certificate_request() {
+		assert false, 'get_networking_certificate_request should fail before initialize'
+	}
+	if _ := set_networking_certificate([u8(1)]) {
+		assert false, 'set_networking_certificate should fail before initialize'
+	}
+	if _ := reset_networking_identity(NetworkingIdentity{}) {
+		assert false, 'reset_networking_identity should fail before initialize'
+	}
+	if _ := reset_networking_identity_default() {
+		assert false, 'reset_networking_identity_default should fail before initialize'
+	}
+	if _ := run_networking_sockets_callbacks() {
+		assert false, 'run_networking_sockets_callbacks should fail before initialize'
+	}
+	if _ := begin_async_request_fake_ip(1) {
+		assert false, 'begin_async_request_fake_ip should fail before initialize'
+	}
+	if _ := get_fake_ip(0) {
+		assert false, 'get_fake_ip should fail before initialize'
+	}
+	if _ := create_listen_socket_p2p_fake_ip(0, []NetworkingConfigValue{}) {
+		assert false, 'create_listen_socket_p2p_fake_ip should fail before initialize'
+	}
+	if _ := get_remote_fake_ip_for_connection(0) {
+		assert false, 'get_remote_fake_ip_for_connection should fail before initialize'
+	}
+	if _ := create_fake_udp_port(-1) {
+		assert false, 'create_fake_udp_port should fail before initialize'
+	}
+	if _ := destroy_fake_udp_port(1) {
+		assert false, 'destroy_fake_udp_port should fail before initialize'
+	}
+	if _ := send_message_to_fake_ip(1, NetworkingIPAddr{}, [u8(1)], net_send_unreliable_no_nagle) {
+		assert false, 'send_message_to_fake_ip should fail before initialize'
+	}
+	if _ := receive_fake_udp_messages(1, 1) {
+		assert false, 'receive_fake_udp_messages should fail before initialize'
+	}
+	if _ := schedule_fake_udp_cleanup(1, NetworkingIPAddr{}) {
+		assert false, 'schedule_fake_udp_cleanup should fail before initialize'
+	}
+	if _ := send_message_to_user(NetworkingIdentity{}, [u8(1)], net_send_reliable, 0) {
+		assert false, 'send_message_to_user should fail before initialize'
+	}
+	if _ := receive_messages_on_channel(0, 1) {
+		assert false, 'receive_messages_on_channel should fail before initialize'
+	}
+	if _ := accept_session_with_user(NetworkingIdentity{}) {
+		assert false, 'accept_session_with_user should fail before initialize'
+	}
+	if _ := close_session_with_user(NetworkingIdentity{}) {
+		assert false, 'close_session_with_user should fail before initialize'
+	}
+	if _ := close_channel_with_user(NetworkingIdentity{}, 0) {
+		assert false, 'close_channel_with_user should fail before initialize'
+	}
+	if _ := get_session_connection_info(NetworkingIdentity{}) {
+		assert false, 'get_session_connection_info should fail before initialize'
+	}
+	if _ := allocate_networking_message(8) {
+		assert false, 'allocate_networking_message should fail before initialize'
+	}
+	if _ := release_networking_message(1) {
+		assert false, 'release_networking_message should fail before initialize'
+	}
+	if _ := init_relay_network_access() {
+		assert false, 'init_relay_network_access should fail before initialize'
+	}
+	if _ := get_relay_network_status() {
+		assert false, 'get_relay_network_status should fail before initialize'
+	}
+	if _ := get_local_ping_location() {
+		assert false, 'get_local_ping_location should fail before initialize'
+	}
+	if _ := estimate_ping_time_between_two_locations(NetworkingPingLocation{}, NetworkingPingLocation{}) {
+		assert false, 'estimate_ping_time_between_two_locations should fail before initialize'
+	}
+	if _ := estimate_ping_time_from_local_host(NetworkingPingLocation{}) {
+		assert false, 'estimate_ping_time_from_local_host should fail before initialize'
+	}
+	if _ := convert_ping_location_to_string(NetworkingPingLocation{}) {
+		assert false, 'convert_ping_location_to_string should fail before initialize'
+	}
+	if _ := parse_ping_location_string('x') {
+		assert false, 'parse_ping_location_string should fail before initialize'
+	}
+	if _ := check_ping_data_up_to_date(1) {
+		assert false, 'check_ping_data_up_to_date should fail before initialize'
+	}
+	if _ := get_ping_to_data_center(0) {
+		assert false, 'get_ping_to_data_center should fail before initialize'
+	}
+	if _ := get_direct_ping_to_pop(0) {
+		assert false, 'get_direct_ping_to_pop should fail before initialize'
+	}
+	if _ := get_networking_pop_count() {
+		assert false, 'get_networking_pop_count should fail before initialize'
+	}
+	if _ := get_networking_pop_list() {
+		assert false, 'get_networking_pop_list should fail before initialize'
+	}
+	if _ := get_networking_local_timestamp() {
+		assert false, 'get_networking_local_timestamp should fail before initialize'
+	}
+	if _ := set_networking_debug_output_function(net_debug_output_warning, unsafe { nil }) {
+		assert false, 'set_networking_debug_output_function should fail before initialize'
+	}
+	if _ := is_fake_ipv4(0) {
+		assert false, 'is_fake_ipv4 should fail before initialize'
+	}
+	if _ := get_ipv4_fake_ip_type(0) {
+		assert false, 'get_ipv4_fake_ip_type should fail before initialize'
+	}
+	if _ := get_real_identity_for_fake_ip(NetworkingIPAddr{}) {
+		assert false, 'get_real_identity_for_fake_ip should fail before initialize'
+	}
+	if _ := set_global_networking_config_int32(net_config_timeout_initial, 1000) {
+		assert false, 'set_global_networking_config_int32 should fail before initialize'
+	}
+	if _ := set_global_networking_config_float(net_config_timeout_initial, 1) {
+		assert false, 'set_global_networking_config_float should fail before initialize'
+	}
+	if _ := set_global_networking_config_string(net_config_timeout_initial, '1') {
+		assert false, 'set_global_networking_config_string should fail before initialize'
+	}
+	if _ := set_global_networking_config_ptr(net_config_callback_connection_status_changed, unsafe { nil }) {
+		assert false, 'set_global_networking_config_ptr should fail before initialize'
+	}
+	if _ := set_connection_networking_config_int32(0, net_config_timeout_initial, 1000) {
+		assert false, 'set_connection_networking_config_int32 should fail before initialize'
+	}
+	if _ := set_connection_networking_config_float(0, net_config_timeout_initial, 1) {
+		assert false, 'set_connection_networking_config_float should fail before initialize'
+	}
+	if _ := set_connection_networking_config_string(0, net_config_timeout_initial, '1') {
+		assert false, 'set_connection_networking_config_string should fail before initialize'
+	}
+	if _ := set_global_callback_connection_status_changed(unsafe { nil }) {
+		assert false, 'set_global_callback_connection_status_changed should fail before initialize'
+	}
+	if _ := set_global_callback_authentication_status_changed(unsafe { nil }) {
+		assert false, 'set_global_callback_authentication_status_changed should fail before initialize'
+	}
+	if _ := set_global_callback_relay_network_status_changed(unsafe { nil }) {
+		assert false, 'set_global_callback_relay_network_status_changed should fail before initialize'
+	}
+	if _ := set_global_callback_fake_ip_result(unsafe { nil }) {
+		assert false, 'set_global_callback_fake_ip_result should fail before initialize'
+	}
+	if _ := set_global_callback_messages_session_request(unsafe { nil }) {
+		assert false, 'set_global_callback_messages_session_request should fail before initialize'
+	}
+	if _ := set_global_callback_messages_session_failed(unsafe { nil }) {
+		assert false, 'set_global_callback_messages_session_failed should fail before initialize'
+	}
+	if _ := set_networking_config_value(net_config_timeout_initial, net_config_scope_global, 0,
+		net_config_int32, unsafe { nil }) {
+		assert false, 'set_networking_config_value should fail before initialize'
+	}
+	if _ := set_networking_config_value_struct(NetworkingConfigValue{}, net_config_scope_global,
+		0) {
+		assert false, 'set_networking_config_value_struct should fail before initialize'
+	}
+	if _ := get_networking_config_value(net_config_timeout_initial, net_config_scope_global, 0) {
+		assert false, 'get_networking_config_value should fail before initialize'
+	}
+	if _ := get_networking_config_value_info(net_config_timeout_initial) {
+		assert false, 'get_networking_config_value_info should fail before initialize'
+	}
+	if _ := iterate_generic_editable_config_values(0, false) {
+		assert false, 'iterate_generic_editable_config_values should fail before initialize'
+	}
+	if _ := networking_utils_ip_addr_to_string(NetworkingIPAddr{}, true) {
+		assert false, 'networking_utils_ip_addr_to_string should fail before initialize'
+	}
+	if _ := networking_utils_ip_addr_parse_string('127.0.0.1:1') {
+		assert false, 'networking_utils_ip_addr_parse_string should fail before initialize'
+	}
+	if _ := networking_utils_ip_addr_fake_ip_type(NetworkingIPAddr{}) {
+		assert false, 'networking_utils_ip_addr_fake_ip_type should fail before initialize'
+	}
+	if _ := networking_utils_identity_to_string(NetworkingIdentity{}) {
+		assert false, 'networking_utils_identity_to_string should fail before initialize'
+	}
+	if _ := networking_utils_identity_parse_string('steamid:1') {
+		assert false, 'networking_utils_identity_parse_string should fail before initialize'
+	}
 	if _ := get_inventory_result_status(0) {
 		assert false, 'get_inventory_result_status should fail before initialize'
 	}
@@ -2044,6 +2352,67 @@ fn test_ugc_item_created_parses_payload() {
 	assert parsed.result == result
 	assert parsed.published_file_id == published_file_id
 	assert parsed.needs_legal
+}
+
+fn test_net_connection_status_changed_parses_payload() {
+	mut data := []u8{len: 704}
+	connection := u32(7)
+	old_state := i32(1)
+	unsafe {
+		*(&u32(data.data)) = connection
+		*(&i32(u64(data.data) + 4)) = net_identity_steam_id
+		*(&i32(u64(data.data) + 180)) = net_connection_state_connected
+		*(&i32(u64(data.data) + 700)) = old_state
+	}
+	callback := Callback{
+		id:   callback_net_connection_status_changed
+		data: data
+	}
+	parsed := callback.net_connection_status_changed() or {
+		assert false, 'net_connection_status_changed should parse a 704-byte payload'
+		return
+	}
+	assert parsed.connection == connection
+	assert parsed.info.identity_remote.identity_type == net_identity_steam_id
+	assert parsed.info.state == net_connection_state_connected
+	assert parsed.old_state == old_state
+}
+
+fn test_networking_messages_session_request_parses_payload() {
+	mut data := []u8{len: 136}
+	unsafe {
+		*(&i32(data.data)) = net_identity_steam_id
+	}
+	callback := Callback{
+		id:   callback_networking_messages_session_request
+		data: data
+	}
+	parsed := callback.networking_messages_session_request() or {
+		assert false, 'networking_messages_session_request should parse a 136-byte payload'
+		return
+	}
+	assert parsed.identity_remote.identity_type == net_identity_steam_id
+}
+
+fn test_networking_relay_network_status_parses_payload() {
+	mut data := []u8{len: 272}
+	unsafe {
+		*(&i32(data.data)) = net_availability_current
+		*(&i32(u64(data.data) + 4)) = 1
+		data[16] = `o`
+		data[17] = `k`
+	}
+	callback := Callback{
+		id:   callback_networking_relay_network_status
+		data: data
+	}
+	parsed := callback.networking_relay_network_status() or {
+		assert false, 'networking_relay_network_status should parse a 272-byte payload'
+		return
+	}
+	assert parsed.availability == net_availability_current
+	assert parsed.ping_measurement_active
+	assert parsed.debug_msg == 'ok'
 }
 
 fn test_parse_ugc_details_reads_title() {

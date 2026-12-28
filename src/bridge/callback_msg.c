@@ -73,6 +73,14 @@ void steam_callback_queue_clear(void) {
 }
 
 int steam_callback_queue_push(int32_t user, int32_t id, const uint8_t *data, int32_t size) {
+	int32_t payload_size = size > 0 ? size : 0;
+	for (int i = steam_callback_queue_index; i < steam_callback_queue_count; i++) {
+		steam_queued_callback *item = &steam_callback_queue_items[i];
+		if (item->user == user && item->id == id && item->size == payload_size
+			&& (payload_size == 0 || (item->data != 0 && data != 0 && memcmp(item->data, data, (size_t)payload_size) == 0))) {
+			return 1;
+		}
+	}
 	if (steam_callback_queue_count == steam_callback_queue_cap) {
 		int next_cap = steam_callback_queue_cap == 0 ? 8 : steam_callback_queue_cap * 2;
 		steam_queued_callback *next_items = realloc(steam_callback_queue_items, (size_t)next_cap * sizeof(steam_queued_callback));
@@ -94,7 +102,7 @@ int steam_callback_queue_push(int32_t user, int32_t id, const uint8_t *data, int
 		.user = user,
 		.id = id,
 		.data = copy,
-		.size = size > 0 ? size : 0,
+		.size = payload_size,
 	};
 	return 1;
 }

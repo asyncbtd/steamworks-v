@@ -30,6 +30,18 @@ pub const callback_user_stats_received = 1101
 pub const callback_user_stats_stored = 1102
 // callback_user_achievement_stored is issued when an achievement is stored.
 pub const callback_user_achievement_stored = 1103
+// callback_lobby_enter is issued when the local user enters a lobby.
+pub const callback_lobby_enter = 504
+// callback_lobby_data_update is issued when lobby metadata changes.
+pub const callback_lobby_data_update = 505
+// callback_lobby_chat_update is issued when lobby membership changes.
+pub const callback_lobby_chat_update = 506
+// callback_lobby_chat_msg is issued when a lobby chat message arrives.
+pub const callback_lobby_chat_msg = 507
+// callback_lobby_match_list is issued when a lobby list request completes.
+pub const callback_lobby_match_list = 510
+// callback_lobby_created is issued when a create lobby request completes.
+pub const callback_lobby_created = 513
 
 // Callback is a Steamworks event delivered by run_callbacks.
 pub struct Callback {
@@ -69,6 +81,45 @@ pub:
 	name    string
 	current u32
 	max     u32
+}
+
+// LobbyMatchList is the typed payload of callback_lobby_match_list.
+pub struct LobbyMatchList {
+pub:
+	matching u32
+}
+
+// LobbyCreated is the typed payload of callback_lobby_created.
+pub struct LobbyCreated {
+pub:
+	result   i32
+	lobby_id u64
+}
+
+// LobbyEnter is the typed payload of callback_lobby_enter.
+pub struct LobbyEnter {
+pub:
+	lobby_id    u64
+	permissions u32
+	locked      bool
+	response    u32
+}
+
+// LobbyDataUpdate is the typed payload of callback_lobby_data_update.
+pub struct LobbyDataUpdate {
+pub:
+	lobby_id  u64
+	member_id u64
+	success   bool
+}
+
+// LobbyChatMsg is the typed payload of callback_lobby_chat_msg.
+pub struct LobbyChatMsg {
+pub:
+	lobby_id   u64
+	steam_id   u64
+	entry_type u8
+	chat_id    u32
 }
 
 @[packed]
@@ -195,6 +246,65 @@ pub fn (callback Callback) user_achievement_stored() ?UserAchievementStored {
 	}
 }
 
+// lobby_match_list parses a LobbyMatchList_t payload.
+pub fn (callback Callback) lobby_match_list() ?LobbyMatchList {
+	if callback.id != callback_lobby_match_list || callback.data.len < 4 {
+		return none
+	}
+	return LobbyMatchList{
+		matching: callback_u32(callback.data, 0)
+	}
+}
+
+// lobby_created parses a LobbyCreated_t payload.
+pub fn (callback Callback) lobby_created() ?LobbyCreated {
+	if callback.id != callback_lobby_created || callback.data.len < 12 {
+		return none
+	}
+	return LobbyCreated{
+		result:   i32(callback_u32(callback.data, 0))
+		lobby_id: callback_u64(callback.data, 4)
+	}
+}
+
+// lobby_enter parses a LobbyEnter_t payload.
+pub fn (callback Callback) lobby_enter() ?LobbyEnter {
+	if callback.id != callback_lobby_enter || callback.data.len < 20 {
+		return none
+	}
+	return LobbyEnter{
+		lobby_id:    callback_u64(callback.data, 0)
+		permissions: callback_u32(callback.data, 8)
+		locked:      callback.data[12] != 0
+		response:    callback_u32(callback.data, 16)
+	}
+}
+
+// lobby_data_update parses a LobbyDataUpdate_t payload.
+pub fn (callback Callback) lobby_data_update() ?LobbyDataUpdate {
+	if callback.id != callback_lobby_data_update || callback.data.len < 20 {
+		return none
+	}
+	return LobbyDataUpdate{
+		lobby_id:  callback_u64(callback.data, 0)
+		member_id: callback_u64(callback.data, 8)
+		success:   callback.data[16] != 0
+	}
+}
+
+// lobby_chat_msg parses a LobbyChatMsg_t payload.
+pub fn (callback Callback) lobby_chat_msg() ?LobbyChatMsg {
+	if callback.id != callback_lobby_chat_msg || callback.data.len < 24 {
+		return none
+	}
+	return LobbyChatMsg{
+		lobby_id:   callback_u64(callback.data, 0)
+		steam_id:   callback_u64(callback.data, 8)
+		entry_type: callback.data[16]
+		chat_id:    callback_u32(callback.data, 20)
+	}
+}
+
 fn start_manual_dispatch() ! {
 	func := SteamAPIManualDispatchInitFn(bridge.sym('SteamAPI_ManualDispatch_Init')!)
 	func()
@@ -282,4 +392,12 @@ fn copy_bytes(param voidptr, size int) []u8 {
 	mut data := []u8{len: size}
 	unsafe { vmemcpy(data.data, param, size) }
 	return data
+}
+
+fn callback_u32(data []u8, offset int) u32 {
+	return unsafe { *(&u32(u64(data.data) + u64(offset))) }
+}
+
+fn callback_u64(data []u8, offset int) u64 {
+	return unsafe { *(&u64(u64(data.data) + u64(offset))) }
 }

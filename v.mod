@@ -1,0 +1,10 @@
+Module {
+	name: 'steamworks'
+	description: 'Steamworks API bindings for V'
+	version: '0.0.0'
+	license: 'Apache-2.0'
+	author: 'Timofey Brukhanchik'
+	tags: ['gamedev']
+	base_url: 'src'
+	dependencies: []
+}

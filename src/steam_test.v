@@ -535,6 +535,96 @@ fn test_user_api_requires_initialize() {
 	if _ := set_dualsense_trigger_effect(0, []u8{len: dualsense_trigger_effect_size}) {
 		assert false, 'set_dualsense_trigger_effect should fail before initialize'
 	}
+	if _ := is_music_enabled() {
+		assert false, 'is_music_enabled should fail before initialize'
+	}
+	if _ := is_music_playing() {
+		assert false, 'is_music_playing should fail before initialize'
+	}
+	if _ := get_music_playback_status() {
+		assert false, 'get_music_playback_status should fail before initialize'
+	}
+	if _ := play_music() {
+		assert false, 'play_music should fail before initialize'
+	}
+	if _ := pause_music() {
+		assert false, 'pause_music should fail before initialize'
+	}
+	if _ := play_previous_music() {
+		assert false, 'play_previous_music should fail before initialize'
+	}
+	if _ := play_next_music() {
+		assert false, 'play_next_music should fail before initialize'
+	}
+	if _ := set_music_volume(0.5) {
+		assert false, 'set_music_volume should fail before initialize'
+	}
+	if _ := get_music_volume() {
+		assert false, 'get_music_volume should fail before initialize'
+	}
+	if _ := get_video_url(480) {
+		assert false, 'get_video_url should fail before initialize'
+	}
+	if _ := is_broadcasting() {
+		assert false, 'is_broadcasting should fail before initialize'
+	}
+	if _ := get_opf_settings(480) {
+		assert false, 'get_opf_settings should fail before initialize'
+	}
+	if _ := get_opf_string_for_app(480) {
+		assert false, 'get_opf_string_for_app should fail before initialize'
+	}
+	if _ := is_parental_lock_enabled() {
+		assert false, 'is_parental_lock_enabled should fail before initialize'
+	}
+	if _ := is_parental_lock_locked() {
+		assert false, 'is_parental_lock_locked should fail before initialize'
+	}
+	if _ := is_parental_app_blocked(480) {
+		assert false, 'is_parental_app_blocked should fail before initialize'
+	}
+	if _ := is_parental_app_in_block_list(480) {
+		assert false, 'is_parental_app_in_block_list should fail before initialize'
+	}
+	if _ := is_parental_feature_blocked(parental_feature_store) {
+		assert false, 'is_parental_feature_blocked should fail before initialize'
+	}
+	if _ := is_parental_feature_in_block_list(parental_feature_store) {
+		assert false, 'is_parental_feature_in_block_list should fail before initialize'
+	}
+	if _ := get_active_party_beacon_count() {
+		assert false, 'get_active_party_beacon_count should fail before initialize'
+	}
+	if _ := get_party_beacon_by_index(0) {
+		assert false, 'get_party_beacon_by_index should fail before initialize'
+	}
+	if _ := get_party_beacon_details(0) {
+		assert false, 'get_party_beacon_details should fail before initialize'
+	}
+	if _ := join_party(0) {
+		assert false, 'join_party should fail before initialize'
+	}
+	if _ := get_available_party_beacon_locations() {
+		assert false, 'get_available_party_beacon_locations should fail before initialize'
+	}
+	if _ := create_party_beacon(1, PartyBeaconLocation{}, '', '') {
+		assert false, 'create_party_beacon should fail before initialize'
+	}
+	if _ := complete_party_reservation(0, 0) {
+		assert false, 'complete_party_reservation should fail before initialize'
+	}
+	if _ := cancel_party_reservation(0, 0) {
+		assert false, 'cancel_party_reservation should fail before initialize'
+	}
+	if _ := change_party_beacon_open_slots(0, 1) {
+		assert false, 'change_party_beacon_open_slots should fail before initialize'
+	}
+	if _ := destroy_party_beacon(0) {
+		assert false, 'destroy_party_beacon should fail before initialize'
+	}
+	if _ := get_party_beacon_location_data(PartyBeaconLocation{}, party_beacon_location_data_name) {
+		assert false, 'get_party_beacon_location_data should fail before initialize'
+	}
 	if _ := get_inventory_result_status(0) {
 		assert false, 'get_inventory_result_status should fail before initialize'
 	}
@@ -1226,6 +1316,134 @@ fn test_input_gamepad_slot_change_parses_payload() {
 	assert parsed.device_type == device_type
 	assert parsed.old_slot == old_slot
 	assert parsed.new_slot == new_slot
+}
+
+fn test_music_volume_changed_parses_payload() {
+	mut data := []u8{len: 4}
+	volume := f32(0.25)
+	unsafe {
+		*(&f32(data.data)) = volume
+	}
+	callback := Callback{
+		id:   callback_music_volume_changed
+		data: data
+	}
+	parsed := callback.music_volume_changed() or {
+		assert false, 'music_volume_changed should parse a 4-byte payload'
+		return
+	}
+	assert parsed.volume == volume
+}
+
+fn test_video_url_result_parses_payload() {
+	mut data := []u8{len: 264}
+	result := i32(1)
+	app_id := u32(480)
+	unsafe {
+		*(&i32(data.data)) = result
+		*(&u32(u64(data.data) + 4)) = app_id
+		data[8] = `h`
+		data[9] = `t`
+		data[10] = `t`
+		data[11] = `p`
+	}
+	callback := Callback{
+		id:   callback_video_url_result
+		data: data
+	}
+	parsed := callback.video_url_result() or {
+		assert false, 'video_url_result should parse a 264-byte payload'
+		return
+	}
+	assert parsed.result == result
+	assert parsed.app_id == app_id
+	assert parsed.url == 'http'
+}
+
+fn test_opf_settings_result_parses_payload() {
+	mut data := []u8{len: 8}
+	result := i32(1)
+	app_id := u32(480)
+	unsafe {
+		*(&i32(data.data)) = result
+		*(&u32(u64(data.data) + 4)) = app_id
+	}
+	callback := Callback{
+		id:   callback_opf_settings_result
+		data: data
+	}
+	parsed := callback.opf_settings_result() or {
+		assert false, 'opf_settings_result should parse an 8-byte payload'
+		return
+	}
+	assert parsed.result == result
+	assert parsed.app_id == app_id
+}
+
+fn test_join_party_parses_payload() {
+	mut data := []u8{len: 276}
+	result := i32(1)
+	beacon := u64(11)
+	owner := u64(22)
+	unsafe {
+		*(&i32(data.data)) = result
+		*(&u64(u64(data.data) + 4)) = beacon
+		*(&u64(u64(data.data) + 12)) = owner
+		data[20] = `+`
+		data[21] = `c`
+	}
+	callback := Callback{
+		id:   callback_join_party
+		data: data
+	}
+	parsed := callback.join_party() or {
+		assert false, 'join_party should parse a 276-byte payload'
+		return
+	}
+	assert parsed.result == result
+	assert parsed.beacon == beacon
+	assert parsed.owner == owner
+	assert parsed.connect_string == '+c'
+}
+
+fn test_create_party_beacon_parses_payload() {
+	mut data := []u8{len: 12}
+	result := i32(1)
+	beacon := u64(33)
+	unsafe {
+		*(&i32(data.data)) = result
+		*(&u64(u64(data.data) + 4)) = beacon
+	}
+	callback := Callback{
+		id:   callback_create_party_beacon
+		data: data
+	}
+	parsed := callback.create_party_beacon() or {
+		assert false, 'create_party_beacon should parse a 12-byte payload'
+		return
+	}
+	assert parsed.result == result
+	assert parsed.beacon == beacon
+}
+
+fn test_party_reservation_parses_payload() {
+	mut data := []u8{len: 16}
+	beacon := u64(44)
+	joiner := u64(55)
+	unsafe {
+		*(&u64(data.data)) = beacon
+		*(&u64(u64(data.data) + 8)) = joiner
+	}
+	callback := Callback{
+		id:   callback_party_reservation
+		data: data
+	}
+	parsed := callback.party_reservation() or {
+		assert false, 'party_reservation should parse a 16-byte payload'
+		return
+	}
+	assert parsed.beacon == beacon
+	assert parsed.joiner == joiner
 }
 
 fn test_initialize_without_steam_returns_error() {

@@ -20,9 +20,11 @@ import os
 #flag @DIR/native_handle.c
 #flag @DIR/callback_msg.c
 #flag @DIR/input_data.c
+#flag @DIR/party_location.c
 
 fn C.steam_native_set_handle(voidptr)
 fn C.steam_native_handle() voidptr
+fn C.steam_parties_get_beacon_location_data(voidptr, voidptr, i32, u64, i32, &char, i32) i32
 
 // sym returns the address of a symbol from the loaded Steam native library.
 pub fn sym(name string) !voidptr {

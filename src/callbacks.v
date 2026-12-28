@@ -104,6 +104,32 @@ pub const callback_input_device_disconnected = 2802
 pub const callback_input_configuration_loaded = 2803
 // callback_input_gamepad_slot_change is issued when a Steam Input gamepad slot changes.
 pub const callback_input_gamepad_slot_change = 2804
+// callback_music_playback_status_changed is issued when Steam music playback status changes.
+pub const callback_music_playback_status_changed = 4001
+// callback_music_volume_changed is issued when Steam music volume changes.
+pub const callback_music_volume_changed = 4002
+// callback_broadcast_upload_start is issued when a Steam broadcast upload starts.
+pub const callback_broadcast_upload_start = 4604
+// callback_broadcast_upload_stop is issued when a Steam broadcast upload stops.
+pub const callback_broadcast_upload_stop = 4605
+// callback_video_url_result is issued when a video streaming URL request completes.
+pub const callback_video_url_result = 4611
+// callback_opf_settings_result is issued when an OPF settings request completes.
+pub const callback_opf_settings_result = 4624
+// callback_parental_settings_changed is issued when Steam parental settings change.
+pub const callback_parental_settings_changed = 5001
+// callback_join_party is issued when a join party request completes.
+pub const callback_join_party = 5301
+// callback_create_party_beacon is issued when a create party beacon request completes.
+pub const callback_create_party_beacon = 5302
+// callback_party_reservation is issued when a user reserves a slot on a party beacon.
+pub const callback_party_reservation = 5303
+// callback_change_party_beacon_slots is issued when a change open slots request completes.
+pub const callback_change_party_beacon_slots = 5304
+// callback_available_party_beacon_locations_updated is issued when party beacon locations change.
+pub const callback_available_party_beacon_locations_updated = 5305
+// callback_active_party_beacons_updated is issued when the active party beacon list changes.
+pub const callback_active_party_beacons_updated = 5306
 
 // Callback is a Steamworks event delivered by run_callbacks.
 pub struct Callback {
@@ -385,6 +411,68 @@ pub:
 	device_type i32
 	old_slot    i32
 	new_slot    i32
+}
+
+// MusicVolumeChanged is the typed payload of callback_music_volume_changed.
+pub struct MusicVolumeChanged {
+pub:
+	volume f32
+}
+
+// BroadcastUploadStart is the typed payload of callback_broadcast_upload_start.
+pub struct BroadcastUploadStart {
+pub:
+	rtmp bool
+}
+
+// BroadcastUploadStop is the typed payload of callback_broadcast_upload_stop.
+pub struct BroadcastUploadStop {
+pub:
+	result i32
+}
+
+// VideoURLResult is the typed payload of callback_video_url_result.
+pub struct VideoURLResult {
+pub:
+	result i32
+	app_id u32
+	url    string
+}
+
+// OPFSettingsResult is the typed payload of callback_opf_settings_result.
+pub struct OPFSettingsResult {
+pub:
+	result i32
+	app_id u32
+}
+
+// JoinParty is the typed payload of callback_join_party.
+pub struct JoinParty {
+pub:
+	result         i32
+	beacon         u64
+	owner          u64
+	connect_string string
+}
+
+// CreatePartyBeacon is the typed payload of callback_create_party_beacon.
+pub struct CreatePartyBeacon {
+pub:
+	result i32
+	beacon u64
+}
+
+// PartyReservation is the typed payload of callback_party_reservation.
+pub struct PartyReservation {
+pub:
+	beacon u64
+	joiner u64
+}
+
+// ChangePartyBeaconSlots is the typed payload of callback_change_party_beacon_slots.
+pub struct ChangePartyBeaconSlots {
+pub:
+	result i32
 }
 
 @[packed]
@@ -919,6 +1007,124 @@ pub fn (callback Callback) input_gamepad_slot_change() ?InputGamepadSlotChange {
 	}
 }
 
+// music_playback_status_changed reports a PlaybackStatusHasChanged_t payload.
+pub fn (callback Callback) music_playback_status_changed() bool {
+	return callback.id == callback_music_playback_status_changed
+}
+
+// music_volume_changed parses a VolumeHasChanged_t payload.
+pub fn (callback Callback) music_volume_changed() ?MusicVolumeChanged {
+	if callback.id != callback_music_volume_changed || callback.data.len < 4 {
+		return none
+	}
+	return MusicVolumeChanged{
+		volume: callback_f32(callback.data, 0)
+	}
+}
+
+// broadcast_upload_start parses a BroadcastUploadStart_t payload.
+pub fn (callback Callback) broadcast_upload_start() ?BroadcastUploadStart {
+	if callback.id != callback_broadcast_upload_start || callback.data.len < 1 {
+		return none
+	}
+	return BroadcastUploadStart{
+		rtmp: callback.data[0] != 0
+	}
+}
+
+// broadcast_upload_stop parses a BroadcastUploadStop_t payload.
+pub fn (callback Callback) broadcast_upload_stop() ?BroadcastUploadStop {
+	if callback.id != callback_broadcast_upload_stop || callback.data.len < 4 {
+		return none
+	}
+	return BroadcastUploadStop{
+		result: callback_i32(callback.data, 0)
+	}
+}
+
+// video_url_result parses a GetVideoURLResult_t payload.
+pub fn (callback Callback) video_url_result() ?VideoURLResult {
+	if callback.id != callback_video_url_result || callback.data.len < 264 {
+		return none
+	}
+	return VideoURLResult{
+		result: callback_i32(callback.data, 0)
+		app_id: callback_u32(callback.data, 4)
+		url:    callback_string(callback.data, 8, 256)
+	}
+}
+
+// opf_settings_result parses a GetOPFSettingsResult_t payload.
+pub fn (callback Callback) opf_settings_result() ?OPFSettingsResult {
+	if callback.id != callback_opf_settings_result || callback.data.len < 8 {
+		return none
+	}
+	return OPFSettingsResult{
+		result: callback_i32(callback.data, 0)
+		app_id: callback_u32(callback.data, 4)
+	}
+}
+
+// parental_settings_changed reports a SteamParentalSettingsChanged_t payload.
+pub fn (callback Callback) parental_settings_changed() bool {
+	return callback.id == callback_parental_settings_changed
+}
+
+// join_party parses a JoinPartyCallback_t payload.
+pub fn (callback Callback) join_party() ?JoinParty {
+	if callback.id != callback_join_party || callback.data.len < 276 {
+		return none
+	}
+	return JoinParty{
+		result:         callback_i32(callback.data, 0)
+		beacon:         callback_u64(callback.data, 4)
+		owner:          callback_u64(callback.data, 12)
+		connect_string: callback_string(callback.data, 20, 256)
+	}
+}
+
+// create_party_beacon parses a CreateBeaconCallback_t payload.
+pub fn (callback Callback) create_party_beacon() ?CreatePartyBeacon {
+	if callback.id != callback_create_party_beacon || callback.data.len < 12 {
+		return none
+	}
+	return CreatePartyBeacon{
+		result: callback_i32(callback.data, 0)
+		beacon: callback_u64(callback.data, 4)
+	}
+}
+
+// party_reservation parses a ReservationNotificationCallback_t payload.
+pub fn (callback Callback) party_reservation() ?PartyReservation {
+	if callback.id != callback_party_reservation || callback.data.len < 16 {
+		return none
+	}
+	return PartyReservation{
+		beacon: callback_u64(callback.data, 0)
+		joiner: callback_u64(callback.data, 8)
+	}
+}
+
+// change_party_beacon_slots parses a ChangeNumOpenSlotsCallback_t payload.
+pub fn (callback Callback) change_party_beacon_slots() ?ChangePartyBeaconSlots {
+	if callback.id != callback_change_party_beacon_slots || callback.data.len < 4 {
+		return none
+	}
+	return ChangePartyBeaconSlots{
+		result: callback_i32(callback.data, 0)
+	}
+}
+
+// available_party_beacon_locations_updated reports an AvailableBeaconLocationsUpdated_t payload.
+pub fn (callback Callback) available_party_beacon_locations_updated() bool {
+	return callback.id == callback_available_party_beacon_locations_updated
+}
+
+// active_party_beacons_updated reports an ActiveBeaconsUpdated_t payload.
+pub fn (callback Callback) active_party_beacons_updated() bool {
+	return callback.id == callback_active_party_beacons_updated
+}
+
 fn start_manual_dispatch() ! {
 	func := SteamAPIManualDispatchInitFn(bridge.sym('SteamAPI_ManualDispatch_Init')!)
 	func()
@@ -1018,4 +1224,17 @@ fn callback_i32(data []u8, offset int) i32 {
 
 fn callback_u64(data []u8, offset int) u64 {
 	return unsafe { *(&u64(u64(data.data) + u64(offset))) }
+}
+
+fn callback_f32(data []u8, offset int) f32 {
+	return unsafe { *(&f32(u64(data.data) + u64(offset))) }
+}
+
+fn callback_string(data []u8, offset int, max int) string {
+	mut end := offset
+	limit := if data.len < offset + max { data.len } else { offset + max }
+	for end < limit && data[end] != 0 {
+		end++
+	}
+	return data[offset..end].clone().bytestr()
 }

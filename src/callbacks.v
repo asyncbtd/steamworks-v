@@ -72,6 +72,38 @@ pub const callback_encrypted_app_ticket_response = 154
 pub const callback_get_auth_session_ticket_response = 163
 // callback_get_ticket_for_web_api_response is issued when a web API auth ticket is ready.
 pub const callback_get_ticket_for_web_api_response = 168
+// callback_screenshot_ready is issued when a screenshot is added to the library.
+pub const callback_screenshot_ready = 2301
+// callback_screenshot_requested is issued when the user requests a screenshot and the game hooked it.
+pub const callback_screenshot_requested = 2302
+// callback_http_request_completed is issued when an HTTP request finishes.
+pub const callback_http_request_completed = 2101
+// callback_http_request_headers_received is issued when HTTP response headers arrive.
+pub const callback_http_request_headers_received = 2102
+// callback_http_request_data_received is issued when a streaming HTTP response chunk arrives.
+pub const callback_http_request_data_received = 2103
+// callback_ip_country is issued when the client IP country changes.
+pub const callback_ip_country = 701
+// callback_low_battery_power is issued when remaining battery time is low.
+pub const callback_low_battery_power = 702
+// callback_check_file_signature is issued when a file signature check completes.
+pub const callback_check_file_signature = 705
+// callback_gamepad_text_input_dismissed is issued when the full-screen gamepad text input closes.
+pub const callback_gamepad_text_input_dismissed = 714
+// callback_app_resuming_from_suspend is issued when the app resumes from suspend.
+pub const callback_app_resuming_from_suspend = 736
+// callback_floating_gamepad_text_input_dismissed is issued when the floating gamepad keyboard closes.
+pub const callback_floating_gamepad_text_input_dismissed = 738
+// callback_filter_text_dictionary_changed is issued when the text filtering dictionary changes.
+pub const callback_filter_text_dictionary_changed = 739
+// callback_input_device_connected is issued when a Steam Input device connects.
+pub const callback_input_device_connected = 2801
+// callback_input_device_disconnected is issued when a Steam Input device disconnects.
+pub const callback_input_device_disconnected = 2802
+// callback_input_configuration_loaded is issued when a Steam Input configuration is loaded.
+pub const callback_input_configuration_loaded = 2803
+// callback_input_gamepad_slot_change is issued when a Steam Input gamepad slot changes.
+pub const callback_input_gamepad_slot_change = 2804
 
 // Callback is a Steamworks event delivered by run_callbacks.
 pub struct Callback {
@@ -260,6 +292,99 @@ pub:
 	ticket u32
 	result i32
 	data   []u8
+}
+
+// ScreenshotReady is the typed payload of callback_screenshot_ready.
+pub struct ScreenshotReady {
+pub:
+	handle u32
+	result i32
+}
+
+// HTTPRequestCompleted is the typed payload of callback_http_request_completed.
+pub struct HTTPRequestCompleted {
+pub:
+	request    u32
+	context    u64
+	successful bool
+	status     i32
+	body_size  u32
+}
+
+// HTTPRequestHeadersReceived is the typed payload of callback_http_request_headers_received.
+pub struct HTTPRequestHeadersReceived {
+pub:
+	request u32
+	context u64
+}
+
+// HTTPRequestDataReceived is the typed payload of callback_http_request_data_received.
+pub struct HTTPRequestDataReceived {
+pub:
+	request u32
+	context u64
+	offset  u32
+	bytes   u32
+}
+
+// LowBatteryPower is the typed payload of callback_low_battery_power.
+pub struct LowBatteryPower {
+pub:
+	minutes_left u8
+}
+
+// CheckFileSignature is the typed payload of callback_check_file_signature.
+pub struct CheckFileSignature {
+pub:
+	result i32
+}
+
+// GamepadTextInputDismissed is the typed payload of callback_gamepad_text_input_dismissed.
+pub struct GamepadTextInputDismissed {
+pub:
+	submitted bool
+	length    u32
+	app_id    u32
+}
+
+// FilterTextDictionaryChanged is the typed payload of callback_filter_text_dictionary_changed.
+pub struct FilterTextDictionaryChanged {
+pub:
+	language i32
+}
+
+// InputDeviceConnected is the typed payload of callback_input_device_connected.
+pub struct InputDeviceConnected {
+pub:
+	handle u64
+}
+
+// InputDeviceDisconnected is the typed payload of callback_input_device_disconnected.
+pub struct InputDeviceDisconnected {
+pub:
+	handle u64
+}
+
+// InputConfigurationLoaded is the typed payload of callback_input_configuration_loaded.
+pub struct InputConfigurationLoaded {
+pub:
+	app_id           u32
+	handle           u64
+	mapping_creator  u64
+	major_revision   u32
+	minor_revision   u32
+	uses_steam_input bool
+	uses_gamepad_api bool
+}
+
+// InputGamepadSlotChange is the typed payload of callback_input_gamepad_slot_change.
+pub struct InputGamepadSlotChange {
+pub:
+	app_id      u32
+	handle      u64
+	device_type i32
+	old_slot    i32
+	new_slot    i32
 }
 
 @[packed]
@@ -630,6 +755,167 @@ pub fn (callback Callback) get_ticket_for_web_api_response() ?GetTicketForWebApi
 		ticket: callback_u32(callback.data, 0)
 		result: callback_i32(callback.data, 4)
 		data:   data
+	}
+}
+
+// screenshot_ready parses a ScreenshotReady_t payload.
+pub fn (callback Callback) screenshot_ready() ?ScreenshotReady {
+	if callback.id != callback_screenshot_ready || callback.data.len < 8 {
+		return none
+	}
+	return ScreenshotReady{
+		handle: callback_u32(callback.data, 0)
+		result: callback_i32(callback.data, 4)
+	}
+}
+
+// screenshot_requested reports a ScreenshotRequested_t payload.
+pub fn (callback Callback) screenshot_requested() bool {
+	return callback.id == callback_screenshot_requested
+}
+
+// http_request_completed parses an HTTPRequestCompleted_t payload.
+pub fn (callback Callback) http_request_completed() ?HTTPRequestCompleted {
+	if callback.id != callback_http_request_completed || callback.data.len < 24 {
+		return none
+	}
+	return HTTPRequestCompleted{
+		request:    callback_u32(callback.data, 0)
+		context:    callback_u64(callback.data, 4)
+		successful: callback.data[12] != 0
+		status:     callback_i32(callback.data, 16)
+		body_size:  callback_u32(callback.data, 20)
+	}
+}
+
+// http_request_headers_received parses an HTTPRequestHeadersReceived_t payload.
+pub fn (callback Callback) http_request_headers_received() ?HTTPRequestHeadersReceived {
+	if callback.id != callback_http_request_headers_received || callback.data.len < 12 {
+		return none
+	}
+	return HTTPRequestHeadersReceived{
+		request: callback_u32(callback.data, 0)
+		context: callback_u64(callback.data, 4)
+	}
+}
+
+// http_request_data_received parses an HTTPRequestDataReceived_t payload.
+pub fn (callback Callback) http_request_data_received() ?HTTPRequestDataReceived {
+	if callback.id != callback_http_request_data_received || callback.data.len < 20 {
+		return none
+	}
+	return HTTPRequestDataReceived{
+		request: callback_u32(callback.data, 0)
+		context: callback_u64(callback.data, 4)
+		offset:  callback_u32(callback.data, 12)
+		bytes:   callback_u32(callback.data, 16)
+	}
+}
+
+// ip_country reports an IPCountry_t payload.
+pub fn (callback Callback) ip_country() bool {
+	return callback.id == callback_ip_country
+}
+
+// low_battery_power parses a LowBatteryPower_t payload.
+pub fn (callback Callback) low_battery_power() ?LowBatteryPower {
+	if callback.id != callback_low_battery_power || callback.data.len < 1 {
+		return none
+	}
+	return LowBatteryPower{
+		minutes_left: callback.data[0]
+	}
+}
+
+// check_file_signature parses a CheckFileSignature_t payload.
+pub fn (callback Callback) check_file_signature() ?CheckFileSignature {
+	if callback.id != callback_check_file_signature || callback.data.len < 4 {
+		return none
+	}
+	return CheckFileSignature{
+		result: callback_i32(callback.data, 0)
+	}
+}
+
+// gamepad_text_input_dismissed parses a GamepadTextInputDismissed_t payload.
+pub fn (callback Callback) gamepad_text_input_dismissed() ?GamepadTextInputDismissed {
+	if callback.id != callback_gamepad_text_input_dismissed || callback.data.len < 12 {
+		return none
+	}
+	return GamepadTextInputDismissed{
+		submitted: callback.data[0] != 0
+		length:    callback_u32(callback.data, 4)
+		app_id:    callback_u32(callback.data, 8)
+	}
+}
+
+// app_resuming_from_suspend reports an AppResumingFromSuspend_t payload.
+pub fn (callback Callback) app_resuming_from_suspend() bool {
+	return callback.id == callback_app_resuming_from_suspend
+}
+
+// floating_gamepad_text_input_dismissed reports a FloatingGamepadTextInputDismissed_t payload.
+pub fn (callback Callback) floating_gamepad_text_input_dismissed() bool {
+	return callback.id == callback_floating_gamepad_text_input_dismissed
+}
+
+// filter_text_dictionary_changed parses a FilterTextDictionaryChanged_t payload.
+pub fn (callback Callback) filter_text_dictionary_changed() ?FilterTextDictionaryChanged {
+	if callback.id != callback_filter_text_dictionary_changed || callback.data.len < 4 {
+		return none
+	}
+	return FilterTextDictionaryChanged{
+		language: callback_i32(callback.data, 0)
+	}
+}
+
+// input_device_connected parses a SteamInputDeviceConnected_t payload.
+pub fn (callback Callback) input_device_connected() ?InputDeviceConnected {
+	if callback.id != callback_input_device_connected || callback.data.len < 8 {
+		return none
+	}
+	return InputDeviceConnected{
+		handle: callback_u64(callback.data, 0)
+	}
+}
+
+// input_device_disconnected parses a SteamInputDeviceDisconnected_t payload.
+pub fn (callback Callback) input_device_disconnected() ?InputDeviceDisconnected {
+	if callback.id != callback_input_device_disconnected || callback.data.len < 8 {
+		return none
+	}
+	return InputDeviceDisconnected{
+		handle: callback_u64(callback.data, 0)
+	}
+}
+
+// input_configuration_loaded parses a SteamInputConfigurationLoaded_t payload.
+pub fn (callback Callback) input_configuration_loaded() ?InputConfigurationLoaded {
+	if callback.id != callback_input_configuration_loaded || callback.data.len < 30 {
+		return none
+	}
+	return InputConfigurationLoaded{
+		app_id:           callback_u32(callback.data, 0)
+		handle:           callback_u64(callback.data, 4)
+		mapping_creator:  callback_u64(callback.data, 12)
+		major_revision:   callback_u32(callback.data, 20)
+		minor_revision:   callback_u32(callback.data, 24)
+		uses_steam_input: callback.data[28] != 0
+		uses_gamepad_api: callback.data[29] != 0
+	}
+}
+
+// input_gamepad_slot_change parses a SteamInputGamepadSlotChange_t payload.
+pub fn (callback Callback) input_gamepad_slot_change() ?InputGamepadSlotChange {
+	if callback.id != callback_input_gamepad_slot_change || callback.data.len < 24 {
+		return none
+	}
+	return InputGamepadSlotChange{
+		app_id:      callback_u32(callback.data, 0)
+		handle:      callback_u64(callback.data, 4)
+		device_type: callback_i32(callback.data, 12)
+		old_slot:    callback_i32(callback.data, 16)
+		new_slot:    callback_i32(callback.data, 20)
 	}
 }
 

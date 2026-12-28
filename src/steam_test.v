@@ -60,6 +60,108 @@ fn test_user_api_requires_initialize() {
 	if _ := get_dlc_count() {
 		assert false, 'get_dlc_count should fail before initialize'
 	}
+	if _ := write_screenshot([]u8{}, 1, 1) {
+		assert false, 'write_screenshot should fail before initialize'
+	}
+	if _ := add_screenshot_to_library('shot.jpg', '', 1, 1) {
+		assert false, 'add_screenshot_to_library should fail before initialize'
+	}
+	if _ := trigger_screenshot() {
+		assert false, 'trigger_screenshot should fail before initialize'
+	}
+	if _ := hook_screenshots(true) {
+		assert false, 'hook_screenshots should fail before initialize'
+	}
+	if _ := set_screenshot_location(0, 'map') {
+		assert false, 'set_screenshot_location should fail before initialize'
+	}
+	if _ := tag_screenshot_user(0, 0) {
+		assert false, 'tag_screenshot_user should fail before initialize'
+	}
+	if _ := tag_screenshot_published_file(0, 0) {
+		assert false, 'tag_screenshot_published_file should fail before initialize'
+	}
+	if _ := is_screenshots_hooked() {
+		assert false, 'is_screenshots_hooked should fail before initialize'
+	}
+	if _ := add_vr_screenshot_to_library(vr_screenshot_mono, 'shot.jpg', 'shot_vr.jpg') {
+		assert false, 'add_vr_screenshot_to_library should fail before initialize'
+	}
+	if _ := create_http_request(http_method_get, 'https://store.steampowered.com') {
+		assert false, 'create_http_request should fail before initialize'
+	}
+	if _ := set_http_request_context_value(0, 0) {
+		assert false, 'set_http_request_context_value should fail before initialize'
+	}
+	if _ := set_http_request_network_activity_timeout(0, 10) {
+		assert false, 'set_http_request_network_activity_timeout should fail before initialize'
+	}
+	if _ := set_http_request_header_value(0, 'Accept', '*/*') {
+		assert false, 'set_http_request_header_value should fail before initialize'
+	}
+	if _ := set_http_request_get_or_post_parameter(0, 'appids', '480') {
+		assert false, 'set_http_request_get_or_post_parameter should fail before initialize'
+	}
+	if _ := send_http_request(0) {
+		assert false, 'send_http_request should fail before initialize'
+	}
+	if _ := send_http_request_and_stream_response(0) {
+		assert false, 'send_http_request_and_stream_response should fail before initialize'
+	}
+	if _ := defer_http_request(0) {
+		assert false, 'defer_http_request should fail before initialize'
+	}
+	if _ := prioritize_http_request(0) {
+		assert false, 'prioritize_http_request should fail before initialize'
+	}
+	if _ := get_http_response_header_size(0, 'Content-Type') {
+		assert false, 'get_http_response_header_size should fail before initialize'
+	}
+	if _ := get_http_response_header_value(0, 'Content-Type') {
+		assert false, 'get_http_response_header_value should fail before initialize'
+	}
+	if _ := get_http_response_body_size(0) {
+		assert false, 'get_http_response_body_size should fail before initialize'
+	}
+	if _ := get_http_response_body_data(0) {
+		assert false, 'get_http_response_body_data should fail before initialize'
+	}
+	if _ := get_http_streaming_response_body_data(0, 0, 1) {
+		assert false, 'get_http_streaming_response_body_data should fail before initialize'
+	}
+	if _ := release_http_request(0) {
+		assert false, 'release_http_request should fail before initialize'
+	}
+	if _ := get_http_download_progress_pct(0) {
+		assert false, 'get_http_download_progress_pct should fail before initialize'
+	}
+	if _ := set_http_request_raw_post_body(0, 'text/plain', []u8{}) {
+		assert false, 'set_http_request_raw_post_body should fail before initialize'
+	}
+	if _ := create_http_cookie_container(false) {
+		assert false, 'create_http_cookie_container should fail before initialize'
+	}
+	if _ := release_http_cookie_container(0) {
+		assert false, 'release_http_cookie_container should fail before initialize'
+	}
+	if _ := set_http_cookie(0, 'steampowered.com', '/', 'a=b') {
+		assert false, 'set_http_cookie should fail before initialize'
+	}
+	if _ := set_http_request_cookie_container(0, 0) {
+		assert false, 'set_http_request_cookie_container should fail before initialize'
+	}
+	if _ := set_http_request_user_agent_info(0, 'steamworks-v') {
+		assert false, 'set_http_request_user_agent_info should fail before initialize'
+	}
+	if _ := set_http_request_requires_verified_certificate(0, true) {
+		assert false, 'set_http_request_requires_verified_certificate should fail before initialize'
+	}
+	if _ := set_http_request_absolute_timeout_ms(0, 1000) {
+		assert false, 'set_http_request_absolute_timeout_ms should fail before initialize'
+	}
+	if _ := get_http_request_was_timed_out(0) {
+		assert false, 'get_http_request_was_timed_out should fail before initialize'
+	}
 	if _ := is_logged_on() {
 		assert false, 'is_logged_on should fail before initialize'
 	}
@@ -197,6 +299,241 @@ fn test_user_api_requires_initialize() {
 	}
 	if _ := get_image_rgba(0) {
 		assert false, 'get_image_rgba should fail before initialize'
+	}
+	if _ := get_seconds_since_app_active() {
+		assert false, 'get_seconds_since_app_active should fail before initialize'
+	}
+	if _ := get_seconds_since_computer_active() {
+		assert false, 'get_seconds_since_computer_active should fail before initialize'
+	}
+	if _ := get_connected_universe() {
+		assert false, 'get_connected_universe should fail before initialize'
+	}
+	if _ := get_current_battery_power() {
+		assert false, 'get_current_battery_power should fail before initialize'
+	}
+	if _ := set_overlay_notification_position(overlay_notification_bottom_right) {
+		assert false, 'set_overlay_notification_position should fail before initialize'
+	}
+	if _ := is_api_call_completed(0) {
+		assert false, 'is_api_call_completed should fail before initialize'
+	}
+	if _ := get_api_call_failure_reason(0) {
+		assert false, 'get_api_call_failure_reason should fail before initialize'
+	}
+	if _ := get_api_call_result(0, 0, 0) {
+		assert false, 'get_api_call_result should fail before initialize'
+	}
+	if _ := get_ipc_call_count() {
+		assert false, 'get_ipc_call_count should fail before initialize'
+	}
+	if _ := overlay_needs_present() {
+		assert false, 'overlay_needs_present should fail before initialize'
+	}
+	if _ := check_file_signature('main') {
+		assert false, 'check_file_signature should fail before initialize'
+	}
+	if _ := show_gamepad_text_input(gamepad_text_input_normal, gamepad_text_input_single_line,
+		'text', 16, '') {
+		assert false, 'show_gamepad_text_input should fail before initialize'
+	}
+	if _ := get_entered_gamepad_text_length() {
+		assert false, 'get_entered_gamepad_text_length should fail before initialize'
+	}
+	if _ := get_entered_gamepad_text_input() {
+		assert false, 'get_entered_gamepad_text_input should fail before initialize'
+	}
+	if _ := is_steam_running_in_vr() {
+		assert false, 'is_steam_running_in_vr should fail before initialize'
+	}
+	if _ := set_overlay_notification_inset(0, 0) {
+		assert false, 'set_overlay_notification_inset should fail before initialize'
+	}
+	if _ := is_steam_in_big_picture_mode() {
+		assert false, 'is_steam_in_big_picture_mode should fail before initialize'
+	}
+	if _ := start_vr_dashboard() {
+		assert false, 'start_vr_dashboard should fail before initialize'
+	}
+	if _ := is_vr_headset_streaming_enabled() {
+		assert false, 'is_vr_headset_streaming_enabled should fail before initialize'
+	}
+	if _ := set_vr_headset_streaming_enabled(false) {
+		assert false, 'set_vr_headset_streaming_enabled should fail before initialize'
+	}
+	if _ := is_steam_china_launcher() {
+		assert false, 'is_steam_china_launcher should fail before initialize'
+	}
+	if _ := init_filter_text(0) {
+		assert false, 'init_filter_text should fail before initialize'
+	}
+	if _ := filter_text(text_filter_game_content, 0, 'hello') {
+		assert false, 'filter_text should fail before initialize'
+	}
+	if _ := get_ipv6_connectivity_state(ipv6_protocol_http) {
+		assert false, 'get_ipv6_connectivity_state should fail before initialize'
+	}
+	if _ := show_floating_gamepad_text_input(floating_gamepad_text_single_line, 0, 0, 100, 20) {
+		assert false, 'show_floating_gamepad_text_input should fail before initialize'
+	}
+	if _ := set_game_launcher_mode(false) {
+		assert false, 'set_game_launcher_mode should fail before initialize'
+	}
+	if _ := dismiss_floating_gamepad_text_input() {
+		assert false, 'dismiss_floating_gamepad_text_input should fail before initialize'
+	}
+	if _ := dismiss_gamepad_text_input() {
+		assert false, 'dismiss_gamepad_text_input should fail before initialize'
+	}
+	if _ := is_running_on_steam_hardware() {
+		assert false, 'is_running_on_steam_hardware should fail before initialize'
+	}
+	if _ := get_steam_hardware_default_config() {
+		assert false, 'get_steam_hardware_default_config should fail before initialize'
+	}
+	if _ := is_running_under_proton() {
+		assert false, 'is_running_under_proton should fail before initialize'
+	}
+	if _ := initialize_input(true) {
+		assert false, 'initialize_input should fail before initialize'
+	}
+	if _ := shutdown_input() {
+		assert false, 'shutdown_input should fail before initialize'
+	}
+	if _ := set_input_action_manifest_file_path('actions.vdf') {
+		assert false, 'set_input_action_manifest_file_path should fail before initialize'
+	}
+	if _ := run_input_frame() {
+		assert false, 'run_input_frame should fail before initialize'
+	}
+	if _ := wait_for_input_data(false, 0) {
+		assert false, 'wait_for_input_data should fail before initialize'
+	}
+	if _ := input_new_data_available() {
+		assert false, 'input_new_data_available should fail before initialize'
+	}
+	if _ := get_connected_input_controllers() {
+		assert false, 'get_connected_input_controllers should fail before initialize'
+	}
+	if _ := enable_input_device_callbacks() {
+		assert false, 'enable_input_device_callbacks should fail before initialize'
+	}
+	if _ := get_input_action_set_handle('menu') {
+		assert false, 'get_input_action_set_handle should fail before initialize'
+	}
+	if _ := activate_input_action_set(0, 0) {
+		assert false, 'activate_input_action_set should fail before initialize'
+	}
+	if _ := get_current_input_action_set(0) {
+		assert false, 'get_current_input_action_set should fail before initialize'
+	}
+	if _ := activate_input_action_set_layer(0, 0) {
+		assert false, 'activate_input_action_set_layer should fail before initialize'
+	}
+	if _ := deactivate_input_action_set_layer(0, 0) {
+		assert false, 'deactivate_input_action_set_layer should fail before initialize'
+	}
+	if _ := deactivate_all_input_action_set_layers(0) {
+		assert false, 'deactivate_all_input_action_set_layers should fail before initialize'
+	}
+	if _ := get_active_input_action_set_layers(0) {
+		assert false, 'get_active_input_action_set_layers should fail before initialize'
+	}
+	if _ := get_input_digital_action_handle('confirm') {
+		assert false, 'get_input_digital_action_handle should fail before initialize'
+	}
+	if _ := get_input_digital_action_data(0, 0) {
+		assert false, 'get_input_digital_action_data should fail before initialize'
+	}
+	if _ := get_input_digital_action_origins(0, 0, 0) {
+		assert false, 'get_input_digital_action_origins should fail before initialize'
+	}
+	if _ := get_string_for_input_digital_action_name(0) {
+		assert false, 'get_string_for_input_digital_action_name should fail before initialize'
+	}
+	if _ := get_input_analog_action_handle('move') {
+		assert false, 'get_input_analog_action_handle should fail before initialize'
+	}
+	if _ := get_input_analog_action_data(0, 0) {
+		assert false, 'get_input_analog_action_data should fail before initialize'
+	}
+	if _ := get_input_analog_action_origins(0, 0, 0) {
+		assert false, 'get_input_analog_action_origins should fail before initialize'
+	}
+	if _ := get_glyph_png_for_input_action_origin(0, input_glyph_small, 0) {
+		assert false, 'get_glyph_png_for_input_action_origin should fail before initialize'
+	}
+	if _ := get_glyph_svg_for_input_action_origin(0, 0) {
+		assert false, 'get_glyph_svg_for_input_action_origin should fail before initialize'
+	}
+	if _ := get_glyph_for_input_action_origin_legacy(0) {
+		assert false, 'get_glyph_for_input_action_origin_legacy should fail before initialize'
+	}
+	if _ := get_string_for_input_action_origin(0) {
+		assert false, 'get_string_for_input_action_origin should fail before initialize'
+	}
+	if _ := get_string_for_input_analog_action_name(0) {
+		assert false, 'get_string_for_input_analog_action_name should fail before initialize'
+	}
+	if _ := stop_input_analog_action_momentum(0, 0) {
+		assert false, 'stop_input_analog_action_momentum should fail before initialize'
+	}
+	if _ := get_input_motion_data(0) {
+		assert false, 'get_input_motion_data should fail before initialize'
+	}
+	if _ := trigger_input_vibration(0, 0, 0) {
+		assert false, 'trigger_input_vibration should fail before initialize'
+	}
+	if _ := trigger_input_vibration_extended(0, 0, 0, 0, 0) {
+		assert false, 'trigger_input_vibration_extended should fail before initialize'
+	}
+	if _ := trigger_input_simple_haptic_event(0, input_haptic_both, 0, 0, 0, 0) {
+		assert false, 'trigger_input_simple_haptic_event should fail before initialize'
+	}
+	if _ := set_input_led_color(0, 0, 0, 0, input_led_restore_user_default) {
+		assert false, 'set_input_led_color should fail before initialize'
+	}
+	if _ := trigger_input_legacy_haptic_pulse(0, input_pad_both, 0) {
+		assert false, 'trigger_input_legacy_haptic_pulse should fail before initialize'
+	}
+	if _ := trigger_input_legacy_repeated_haptic_pulse(0, input_pad_both, 0, 0, 0, 0) {
+		assert false, 'trigger_input_legacy_repeated_haptic_pulse should fail before initialize'
+	}
+	if _ := show_input_binding_panel(0) {
+		assert false, 'show_input_binding_panel should fail before initialize'
+	}
+	if _ := get_input_type_for_handle(0) {
+		assert false, 'get_input_type_for_handle should fail before initialize'
+	}
+	if _ := get_input_controller_for_gamepad_index(0) {
+		assert false, 'get_input_controller_for_gamepad_index should fail before initialize'
+	}
+	if _ := get_input_gamepad_index_for_controller(0) {
+		assert false, 'get_input_gamepad_index_for_controller should fail before initialize'
+	}
+	if _ := get_string_for_xbox_origin(0) {
+		assert false, 'get_string_for_xbox_origin should fail before initialize'
+	}
+	if _ := get_glyph_for_xbox_origin(0) {
+		assert false, 'get_glyph_for_xbox_origin should fail before initialize'
+	}
+	if _ := get_input_action_origin_from_xbox_origin(0, 0) {
+		assert false, 'get_input_action_origin_from_xbox_origin should fail before initialize'
+	}
+	if _ := translate_input_action_origin(input_type_xbox_one, 0) {
+		assert false, 'translate_input_action_origin should fail before initialize'
+	}
+	if _ := get_input_device_binding_revision(0) {
+		assert false, 'get_input_device_binding_revision should fail before initialize'
+	}
+	if _ := get_input_remote_play_session_id(0) {
+		assert false, 'get_input_remote_play_session_id should fail before initialize'
+	}
+	if _ := get_input_session_configuration_settings() {
+		assert false, 'get_input_session_configuration_settings should fail before initialize'
+	}
+	if _ := set_dualsense_trigger_effect(0, []u8{len: dualsense_trigger_effect_size}) {
+		assert false, 'set_dualsense_trigger_effect should fail before initialize'
 	}
 	if _ := get_inventory_result_status(0) {
 		assert false, 'get_inventory_result_status should fail before initialize'
@@ -745,6 +1082,150 @@ fn test_validate_auth_ticket_response_parses_payload() {
 	assert parsed.steam_id == steam_id
 	assert parsed.response == response
 	assert parsed.owner_steam_id == owner
+}
+
+fn test_screenshot_ready_parses_payload() {
+	mut data := []u8{len: 8}
+	handle := u32(9)
+	result := i32(1)
+	unsafe {
+		*(&u32(data.data)) = handle
+		*(&i32(u64(data.data) + 4)) = result
+	}
+	callback := Callback{
+		id:   callback_screenshot_ready
+		data: data
+	}
+	parsed := callback.screenshot_ready() or {
+		assert false, 'screenshot_ready should parse an 8-byte payload'
+		return
+	}
+	assert parsed.handle == handle
+	assert parsed.result == result
+}
+
+fn test_http_request_completed_parses_payload() {
+	mut data := []u8{len: 24}
+	request := u32(11)
+	context := u64(42)
+	status := i32(200)
+	body_size := u32(128)
+	unsafe {
+		*(&u32(data.data)) = request
+		*(&u64(u64(data.data) + 4)) = context
+		data[12] = 1
+		*(&i32(u64(data.data) + 16)) = status
+		*(&u32(u64(data.data) + 20)) = body_size
+	}
+	callback := Callback{
+		id:   callback_http_request_completed
+		data: data
+	}
+	parsed := callback.http_request_completed() or {
+		assert false, 'http_request_completed should parse a 24-byte payload'
+		return
+	}
+	assert parsed.request == request
+	assert parsed.context == context
+	assert parsed.successful
+	assert parsed.status == status
+	assert parsed.body_size == body_size
+}
+
+fn test_low_battery_power_parses_payload() {
+	callback := Callback{
+		id:   callback_low_battery_power
+		data: [u8(7)]
+	}
+	parsed := callback.low_battery_power() or {
+		assert false, 'low_battery_power should parse a 1-byte payload'
+		return
+	}
+	assert parsed.minutes_left == 7
+}
+
+fn test_gamepad_text_input_dismissed_parses_payload() {
+	mut data := []u8{len: 12}
+	length := u32(5)
+	app_id := u32(480)
+	unsafe {
+		data[0] = 1
+		*(&u32(u64(data.data) + 4)) = length
+		*(&u32(u64(data.data) + 8)) = app_id
+	}
+	callback := Callback{
+		id:   callback_gamepad_text_input_dismissed
+		data: data
+	}
+	parsed := callback.gamepad_text_input_dismissed() or {
+		assert false, 'gamepad_text_input_dismissed should parse a 12-byte payload'
+		return
+	}
+	assert parsed.submitted
+	assert parsed.length == length
+	assert parsed.app_id == app_id
+}
+
+fn test_input_configuration_loaded_parses_payload() {
+	mut data := []u8{len: 32}
+	app_id := u32(480)
+	handle := u64(11)
+	creator := u64(22)
+	major := u32(3)
+	minor := u32(4)
+	unsafe {
+		*(&u32(data.data)) = app_id
+		*(&u64(u64(data.data) + 4)) = handle
+		*(&u64(u64(data.data) + 12)) = creator
+		*(&u32(u64(data.data) + 20)) = major
+		*(&u32(u64(data.data) + 24)) = minor
+		data[28] = 1
+		data[29] = 0
+	}
+	callback := Callback{
+		id:   callback_input_configuration_loaded
+		data: data
+	}
+	parsed := callback.input_configuration_loaded() or {
+		assert false, 'input_configuration_loaded should parse a 32-byte payload'
+		return
+	}
+	assert parsed.app_id == app_id
+	assert parsed.handle == handle
+	assert parsed.mapping_creator == creator
+	assert parsed.major_revision == major
+	assert parsed.minor_revision == minor
+	assert parsed.uses_steam_input
+	assert !parsed.uses_gamepad_api
+}
+
+fn test_input_gamepad_slot_change_parses_payload() {
+	mut data := []u8{len: 24}
+	app_id := u32(480)
+	handle := u64(11)
+	device_type := i32(3)
+	old_slot := i32(-1)
+	new_slot := i32(0)
+	unsafe {
+		*(&u32(data.data)) = app_id
+		*(&u64(u64(data.data) + 4)) = handle
+		*(&i32(u64(data.data) + 12)) = device_type
+		*(&i32(u64(data.data) + 16)) = old_slot
+		*(&i32(u64(data.data) + 20)) = new_slot
+	}
+	callback := Callback{
+		id:   callback_input_gamepad_slot_change
+		data: data
+	}
+	parsed := callback.input_gamepad_slot_change() or {
+		assert false, 'input_gamepad_slot_change should parse a 24-byte payload'
+		return
+	}
+	assert parsed.app_id == app_id
+	assert parsed.handle == handle
+	assert parsed.device_type == device_type
+	assert parsed.old_slot == old_slot
+	assert parsed.new_slot == new_slot
 }
 
 fn test_initialize_without_steam_returns_error() {

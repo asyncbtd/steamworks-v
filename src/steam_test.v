@@ -78,6 +78,48 @@ fn test_user_api_requires_initialize() {
 	if _ := get_user_data_folder() {
 		assert false, 'get_user_data_folder should fail before initialize'
 	}
+	if _ := get_auth_session_ticket() {
+		assert false, 'get_auth_session_ticket should fail before initialize'
+	}
+	if _ := get_auth_ticket_for_web_api('steamworks-v') {
+		assert false, 'get_auth_ticket_for_web_api should fail before initialize'
+	}
+	if _ := begin_auth_session([]u8{}, 0) {
+		assert false, 'begin_auth_session should fail before initialize'
+	}
+	if _ := end_auth_session(0) {
+		assert false, 'end_auth_session should fail before initialize'
+	}
+	if _ := cancel_auth_ticket(0) {
+		assert false, 'cancel_auth_ticket should fail before initialize'
+	}
+	if _ := user_has_license_for_app(0, 480) {
+		assert false, 'user_has_license_for_app should fail before initialize'
+	}
+	if _ := request_encrypted_app_ticket([]u8{}) {
+		assert false, 'request_encrypted_app_ticket should fail before initialize'
+	}
+	if _ := get_encrypted_app_ticket() {
+		assert false, 'get_encrypted_app_ticket should fail before initialize'
+	}
+	if _ := start_voice_recording() {
+		assert false, 'start_voice_recording should fail before initialize'
+	}
+	if _ := stop_voice_recording() {
+		assert false, 'stop_voice_recording should fail before initialize'
+	}
+	if _ := get_available_voice() {
+		assert false, 'get_available_voice should fail before initialize'
+	}
+	if _ := get_voice() {
+		assert false, 'get_voice should fail before initialize'
+	}
+	if _ := decompress_voice([]u8{}, 48000) {
+		assert false, 'decompress_voice should fail before initialize'
+	}
+	if _ := get_voice_optimal_sample_rate() {
+		assert false, 'get_voice_optimal_sample_rate should fail before initialize'
+	}
 	if _ := get_persona_state() {
 		assert false, 'get_persona_state should fail before initialize'
 	}
@@ -155,6 +197,117 @@ fn test_user_api_requires_initialize() {
 	}
 	if _ := get_image_rgba(0) {
 		assert false, 'get_image_rgba should fail before initialize'
+	}
+	if _ := get_inventory_result_status(0) {
+		assert false, 'get_inventory_result_status should fail before initialize'
+	}
+	if _ := get_inventory_result_items(0) {
+		assert false, 'get_inventory_result_items should fail before initialize'
+	}
+	if _ := get_inventory_result_item_property(0, 0, 'name') {
+		assert false, 'get_inventory_result_item_property should fail before initialize'
+	}
+	if _ := get_inventory_result_timestamp(0) {
+		assert false, 'get_inventory_result_timestamp should fail before initialize'
+	}
+	if _ := check_inventory_result_steam_id(0, 0) {
+		assert false, 'check_inventory_result_steam_id should fail before initialize'
+	}
+	if _ := destroy_inventory_result(0) {
+		assert false, 'destroy_inventory_result should fail before initialize'
+	}
+	if _ := get_all_inventory_items() {
+		assert false, 'get_all_inventory_items should fail before initialize'
+	}
+	if _ := get_inventory_items_by_id([]u64{}) {
+		assert false, 'get_inventory_items_by_id should fail before initialize'
+	}
+	if _ := serialize_inventory_result(0) {
+		assert false, 'serialize_inventory_result should fail before initialize'
+	}
+	if _ := deserialize_inventory_result([]u8{}) {
+		assert false, 'deserialize_inventory_result should fail before initialize'
+	}
+	if _ := generate_inventory_items([]i32{}, []u32{}) {
+		assert false, 'generate_inventory_items should fail before initialize'
+	}
+	if _ := grant_inventory_promo_items() {
+		assert false, 'grant_inventory_promo_items should fail before initialize'
+	}
+	if _ := add_inventory_promo_item(1) {
+		assert false, 'add_inventory_promo_item should fail before initialize'
+	}
+	if _ := add_inventory_promo_items([]i32{}) {
+		assert false, 'add_inventory_promo_items should fail before initialize'
+	}
+	if _ := consume_inventory_item(0, 1) {
+		assert false, 'consume_inventory_item should fail before initialize'
+	}
+	if _ := exchange_inventory_items([]i32{}, []u32{}, []u64{}, []u32{}) {
+		assert false, 'exchange_inventory_items should fail before initialize'
+	}
+	if _ := transfer_inventory_item_quantity(0, 1, inventory_item_instance_invalid) {
+		assert false, 'transfer_inventory_item_quantity should fail before initialize'
+	}
+	if _ := send_inventory_item_drop_heartbeat() {
+		assert false, 'send_inventory_item_drop_heartbeat should fail before initialize'
+	}
+	if _ := trigger_inventory_item_drop(1) {
+		assert false, 'trigger_inventory_item_drop should fail before initialize'
+	}
+	if _ := trade_inventory_items(0, []u64{}, []u32{}, []u64{}, []u32{}) {
+		assert false, 'trade_inventory_items should fail before initialize'
+	}
+	if _ := load_inventory_item_definitions() {
+		assert false, 'load_inventory_item_definitions should fail before initialize'
+	}
+	if _ := get_inventory_item_definition_ids() {
+		assert false, 'get_inventory_item_definition_ids should fail before initialize'
+	}
+	if _ := get_inventory_item_definition_property(1, 'name') {
+		assert false, 'get_inventory_item_definition_property should fail before initialize'
+	}
+	if _ := request_eligible_inventory_promo_item_definitions(0) {
+		assert false, 'request_eligible_inventory_promo_item_definitions should fail before initialize'
+	}
+	if _ := get_eligible_inventory_promo_item_definitions(0) {
+		assert false, 'get_eligible_inventory_promo_item_definitions should fail before initialize'
+	}
+	if _ := start_inventory_purchase([]i32{}, []u32{}) {
+		assert false, 'start_inventory_purchase should fail before initialize'
+	}
+	if _ := request_inventory_prices() {
+		assert false, 'request_inventory_prices should fail before initialize'
+	}
+	if _ := get_inventory_items_with_prices() {
+		assert false, 'get_inventory_items_with_prices should fail before initialize'
+	}
+	if _ := get_inventory_item_price(1) {
+		assert false, 'get_inventory_item_price should fail before initialize'
+	}
+	if _ := start_inventory_update_properties() {
+		assert false, 'start_inventory_update_properties should fail before initialize'
+	}
+	if _ := remove_inventory_property(0, 0, 'tag') {
+		assert false, 'remove_inventory_property should fail before initialize'
+	}
+	if _ := set_inventory_property_string(0, 0, 'tag', 'value') {
+		assert false, 'set_inventory_property_string should fail before initialize'
+	}
+	if _ := set_inventory_property_bool(0, 0, 'tag', true) {
+		assert false, 'set_inventory_property_bool should fail before initialize'
+	}
+	if _ := set_inventory_property_int(0, 0, 'tag', 1) {
+		assert false, 'set_inventory_property_int should fail before initialize'
+	}
+	if _ := set_inventory_property_float(0, 0, 'tag', 1.0) {
+		assert false, 'set_inventory_property_float should fail before initialize'
+	}
+	if _ := submit_inventory_update_properties(0) {
+		assert false, 'submit_inventory_update_properties should fail before initialize'
+	}
+	if _ := inspect_inventory_item('token') {
+		assert false, 'inspect_inventory_item should fail before initialize'
 	}
 	if _ := get_stat_int('NumWins') {
 		assert false, 'get_stat_int should fail before initialize'
@@ -507,6 +660,91 @@ fn test_avatar_image_loaded_parses_payload() {
 	assert parsed.image == image
 	assert parsed.width == width
 	assert parsed.height == height
+}
+
+fn test_inventory_result_ready_parses_payload() {
+	mut data := []u8{len: 8}
+	handle := i32(3)
+	result := i32(1)
+	unsafe {
+		*(&i32(data.data)) = handle
+		*(&i32(u64(data.data) + 4)) = result
+	}
+	callback := Callback{
+		id:   callback_inventory_result_ready
+		data: data
+	}
+	parsed := callback.inventory_result_ready() or {
+		assert false, 'inventory_result_ready should parse an 8-byte payload'
+		return
+	}
+	assert parsed.result_handle == handle
+	assert parsed.result == result
+}
+
+fn test_inventory_request_prices_result_parses_payload() {
+	mut data := []u8{len: 8}
+	result := i32(1)
+	unsafe {
+		*(&i32(data.data)) = result
+		data[4] = `U`
+		data[5] = `S`
+		data[6] = `D`
+		data[7] = 0
+	}
+	callback := Callback{
+		id:   callback_inventory_request_prices_result
+		data: data
+	}
+	parsed := callback.inventory_request_prices_result() or {
+		assert false, 'inventory_request_prices_result should parse an 8-byte payload'
+		return
+	}
+	assert parsed.result == result
+	assert parsed.currency == 'USD'
+}
+
+fn test_get_auth_session_ticket_response_parses_payload() {
+	mut data := []u8{len: 8}
+	ticket := u32(7)
+	result := i32(1)
+	unsafe {
+		*(&u32(data.data)) = ticket
+		*(&i32(u64(data.data) + 4)) = result
+	}
+	callback := Callback{
+		id:   callback_get_auth_session_ticket_response
+		data: data
+	}
+	parsed := callback.get_auth_session_ticket_response() or {
+		assert false, 'get_auth_session_ticket_response should parse an 8-byte payload'
+		return
+	}
+	assert parsed.ticket == ticket
+	assert parsed.result == result
+}
+
+fn test_validate_auth_ticket_response_parses_payload() {
+	mut data := []u8{len: 20}
+	steam_id := u64(76561198409417758)
+	response := i32(0)
+	owner := u64(76561198409417758)
+	unsafe {
+		*(&u64(data.data)) = steam_id
+		*(&i32(u64(data.data) + 8)) = response
+		*(&u64(u64(data.data) + 12)) = owner
+	}
+	callback := Callback{
+		id:   callback_validate_auth_ticket_response
+		data: data
+	}
+	parsed := callback.validate_auth_ticket_response() or {
+		assert false, 'validate_auth_ticket_response should parse a 20-byte payload'
+		return
+	}
+	assert parsed.steam_id == steam_id
+	assert parsed.response == response
+	assert parsed.owner_steam_id == owner
 }
 
 fn test_initialize_without_steam_returns_error() {

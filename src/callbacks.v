@@ -52,6 +52,26 @@ pub const callback_leaderboard_score_uploaded = 1106
 pub const callback_game_overlay_activated = 331
 // callback_avatar_image_loaded is issued when a requested avatar image is ready.
 pub const callback_avatar_image_loaded = 334
+// callback_inventory_result_ready is issued when an inventory result handle is ready.
+pub const callback_inventory_result_ready = 4700
+// callback_inventory_full_update is issued when a newer full inventory result is ready.
+pub const callback_inventory_full_update = 4701
+// callback_inventory_definition_update is issued when item definitions are updated.
+pub const callback_inventory_definition_update = 4702
+// callback_inventory_eligible_promo_item_defs is issued when eligible promo definitions are ready.
+pub const callback_inventory_eligible_promo_item_defs = 4703
+// callback_inventory_start_purchase_result is issued when an inventory purchase starts.
+pub const callback_inventory_start_purchase_result = 4704
+// callback_inventory_request_prices_result is issued when inventory prices are ready.
+pub const callback_inventory_request_prices_result = 4705
+// callback_validate_auth_ticket_response is issued when an auth session ticket is validated.
+pub const callback_validate_auth_ticket_response = 143
+// callback_encrypted_app_ticket_response is issued when an encrypted app ticket request completes.
+pub const callback_encrypted_app_ticket_response = 154
+// callback_get_auth_session_ticket_response is issued when a session auth ticket is ready.
+pub const callback_get_auth_session_ticket_response = 163
+// callback_get_ticket_for_web_api_response is issued when a web API auth ticket is ready.
+pub const callback_get_ticket_for_web_api_response = 168
 
 // Callback is a Steamworks event delivered by run_callbacks.
 pub struct Callback {
@@ -174,6 +194,72 @@ pub:
 	image    i32
 	width    i32
 	height   i32
+}
+
+// InventoryResultReady is the typed payload of callback_inventory_result_ready.
+pub struct InventoryResultReady {
+pub:
+	result_handle i32
+	result        i32
+}
+
+// InventoryFullUpdate is the typed payload of callback_inventory_full_update.
+pub struct InventoryFullUpdate {
+pub:
+	result_handle i32
+}
+
+// InventoryEligiblePromoItemDefs is the typed payload of callback_inventory_eligible_promo_item_defs.
+pub struct InventoryEligiblePromoItemDefs {
+pub:
+	result   i32
+	steam_id u64
+	count    i32
+	cached   bool
+}
+
+// InventoryStartPurchaseResult is the typed payload of callback_inventory_start_purchase_result.
+pub struct InventoryStartPurchaseResult {
+pub:
+	result   i32
+	order_id u64
+	trans_id u64
+}
+
+// InventoryRequestPricesResult is the typed payload of callback_inventory_request_prices_result.
+pub struct InventoryRequestPricesResult {
+pub:
+	result   i32
+	currency string
+}
+
+// ValidateAuthTicketResponse is the typed payload of callback_validate_auth_ticket_response.
+pub struct ValidateAuthTicketResponse {
+pub:
+	steam_id       u64
+	response       i32
+	owner_steam_id u64
+}
+
+// EncryptedAppTicketResponse is the typed payload of callback_encrypted_app_ticket_response.
+pub struct EncryptedAppTicketResponse {
+pub:
+	result i32
+}
+
+// GetAuthSessionTicketResponse is the typed payload of callback_get_auth_session_ticket_response.
+pub struct GetAuthSessionTicketResponse {
+pub:
+	ticket u32
+	result i32
+}
+
+// GetTicketForWebApiResponse is the typed payload of callback_get_ticket_for_web_api_response.
+pub struct GetTicketForWebApiResponse {
+pub:
+	ticket u32
+	result i32
+	data   []u8
 }
 
 @[packed]
@@ -420,6 +506,130 @@ pub fn (callback Callback) avatar_image_loaded() ?AvatarImageLoaded {
 		image:    callback_i32(callback.data, 8)
 		width:    callback_i32(callback.data, 12)
 		height:   callback_i32(callback.data, 16)
+	}
+}
+
+// inventory_result_ready parses a SteamInventoryResultReady_t payload.
+pub fn (callback Callback) inventory_result_ready() ?InventoryResultReady {
+	if callback.id != callback_inventory_result_ready || callback.data.len < 8 {
+		return none
+	}
+	return InventoryResultReady{
+		result_handle: callback_i32(callback.data, 0)
+		result:        callback_i32(callback.data, 4)
+	}
+}
+
+// inventory_full_update parses a SteamInventoryFullUpdate_t payload.
+pub fn (callback Callback) inventory_full_update() ?InventoryFullUpdate {
+	if callback.id != callback_inventory_full_update || callback.data.len < 4 {
+		return none
+	}
+	return InventoryFullUpdate{
+		result_handle: callback_i32(callback.data, 0)
+	}
+}
+
+// inventory_definition_update reports a SteamInventoryDefinitionUpdate_t payload.
+pub fn (callback Callback) inventory_definition_update() bool {
+	return callback.id == callback_inventory_definition_update
+}
+
+// inventory_eligible_promo_item_defs parses a SteamInventoryEligiblePromoItemDefIDs_t payload.
+pub fn (callback Callback) inventory_eligible_promo_item_defs() ?InventoryEligiblePromoItemDefs {
+	if callback.id != callback_inventory_eligible_promo_item_defs || callback.data.len < 20 {
+		return none
+	}
+	return InventoryEligiblePromoItemDefs{
+		result:   callback_i32(callback.data, 0)
+		steam_id: callback_u64(callback.data, 4)
+		count:    callback_i32(callback.data, 12)
+		cached:   callback.data[16] != 0
+	}
+}
+
+// inventory_start_purchase_result parses a SteamInventoryStartPurchaseResult_t payload.
+pub fn (callback Callback) inventory_start_purchase_result() ?InventoryStartPurchaseResult {
+	if callback.id != callback_inventory_start_purchase_result || callback.data.len < 20 {
+		return none
+	}
+	return InventoryStartPurchaseResult{
+		result:   callback_i32(callback.data, 0)
+		order_id: callback_u64(callback.data, 4)
+		trans_id: callback_u64(callback.data, 12)
+	}
+}
+
+// inventory_request_prices_result parses a SteamInventoryRequestPricesResult_t payload.
+pub fn (callback Callback) inventory_request_prices_result() ?InventoryRequestPricesResult {
+	if callback.id != callback_inventory_request_prices_result || callback.data.len < 8 {
+		return none
+	}
+	mut currency := []u8{}
+	for i in 4 .. 8 {
+		value := callback.data[i]
+		if value == 0 {
+			break
+		}
+		if value < `A` || value > `Z` {
+			currency = []u8{}
+			break
+		}
+		currency << value
+	}
+	return InventoryRequestPricesResult{
+		result:   callback_i32(callback.data, 0)
+		currency: currency.bytestr()
+	}
+}
+
+// validate_auth_ticket_response parses a ValidateAuthTicketResponse_t payload.
+pub fn (callback Callback) validate_auth_ticket_response() ?ValidateAuthTicketResponse {
+	if callback.id != callback_validate_auth_ticket_response || callback.data.len < 20 {
+		return none
+	}
+	return ValidateAuthTicketResponse{
+		steam_id:       callback_u64(callback.data, 0)
+		response:       callback_i32(callback.data, 8)
+		owner_steam_id: callback_u64(callback.data, 12)
+	}
+}
+
+// encrypted_app_ticket_response parses an EncryptedAppTicketResponse_t payload.
+pub fn (callback Callback) encrypted_app_ticket_response() ?EncryptedAppTicketResponse {
+	if callback.id != callback_encrypted_app_ticket_response || callback.data.len < 4 {
+		return none
+	}
+	return EncryptedAppTicketResponse{
+		result: callback_i32(callback.data, 0)
+	}
+}
+
+// get_auth_session_ticket_response parses a GetAuthSessionTicketResponse_t payload.
+pub fn (callback Callback) get_auth_session_ticket_response() ?GetAuthSessionTicketResponse {
+	if callback.id != callback_get_auth_session_ticket_response || callback.data.len < 8 {
+		return none
+	}
+	return GetAuthSessionTicketResponse{
+		ticket: callback_u32(callback.data, 0)
+		result: callback_i32(callback.data, 4)
+	}
+}
+
+// get_ticket_for_web_api_response parses a GetTicketForWebApiResponse_t payload.
+pub fn (callback Callback) get_ticket_for_web_api_response() ?GetTicketForWebApiResponse {
+	if callback.id != callback_get_ticket_for_web_api_response || callback.data.len < 12 {
+		return none
+	}
+	size := callback_i32(callback.data, 8)
+	mut data := []u8{}
+	if size > 0 && callback.data.len >= 12 + size {
+		data = callback.data[12..12 + size].clone()
+	}
+	return GetTicketForWebApiResponse{
+		ticket: callback_u32(callback.data, 0)
+		result: callback_i32(callback.data, 4)
+		data:   data
 	}
 }
 

@@ -24,6 +24,12 @@ pub const callback_persona_state_change = 304
 pub const callback_api_call_completed = 703
 // callback_steam_shutdown is issued when Steam wants the game to shut down.
 pub const callback_steam_shutdown = 704
+// callback_user_stats_received is issued when current user stats are ready.
+pub const callback_user_stats_received = 1101
+// callback_user_stats_stored is issued when stats and achievements are stored.
+pub const callback_user_stats_stored = 1102
+// callback_user_achievement_stored is issued when an achievement is stored.
+pub const callback_user_achievement_stored = 1103
 
 // Callback is a Steamworks event delivered by run_callbacks.
 pub struct Callback {
@@ -33,11 +39,62 @@ pub:
 	data []u8
 }
 
+// PersonaStateChange is the typed payload of callback_persona_state_change.
+pub struct PersonaStateChange {
+pub:
+	steam_id     u64
+	change_flags i32
+}
+
+// UserStatsReceived is the typed payload of callback_user_stats_received.
+pub struct UserStatsReceived {
+pub:
+	game_id  u64
+	result   i32
+	steam_id u64
+}
+
+// UserStatsStored is the typed payload of callback_user_stats_stored.
+pub struct UserStatsStored {
+pub:
+	game_id u64
+	result  i32
+}
+
+// UserAchievementStored is the typed payload of callback_user_achievement_stored.
+pub struct UserAchievementStored {
+pub:
+	game_id u64
+	group   bool
+	name    string
+	current u32
+	max     u32
+}
+
 @[packed]
 struct SteamAPICallCompleted {
 	async_call u64
 	callback   i32
 	param_size u32
+}
+
+@[packed]
+struct PersonaStateChangeRaw {
+	steam_id     u64
+	change_flags i32
+}
+
+@[packed]
+struct UserStatsReceivedRaw {
+	game_id  u64
+	result   i32
+	steam_id u64
+}
+
+@[packed]
+struct UserStatsStoredRaw {
+	game_id u64
+	result  i32
 }
 
 type SteamAPIGetHSteamPipeFn = fn () i32
@@ -57,6 +114,7 @@ fn C.steam_callback_queue_clear()
 fn C.steam_callback_queue_push(i32, i32, voidptr, i32) int
 fn C.steam_callback_queue_pop(&i32, &i32, &voidptr, &i32) int
 fn C.steam_callback_queue_release(voidptr)
+fn C.steam_user_achievement_stored_parse(voidptr, i32, &u64, &i32, &char, i32, &u32, &u32) int
 
 // next_callback returns the next queued Steamworks callback, if any.
 pub fn next_callback() ?Callback {
@@ -74,6 +132,66 @@ pub fn next_callback() ?Callback {
 		user: user
 		id:   int(callback_id)
 		data: copy_bytes(data_ptr, int(size))
+	}
+}
+
+// persona_state_change parses a PersonaStateChange_t payload.
+pub fn (callback Callback) persona_state_change() ?PersonaStateChange {
+	if callback.id != callback_persona_state_change || callback.data.len < 12 {
+		return none
+	}
+	raw := unsafe { &PersonaStateChangeRaw(callback.data.data) }
+	return PersonaStateChange{
+		steam_id:     raw.steam_id
+		change_flags: raw.change_flags
+	}
+}
+
+// user_stats_received parses a UserStatsReceived_t payload.
+pub fn (callback Callback) user_stats_received() ?UserStatsReceived {
+	if callback.id != callback_user_stats_received || callback.data.len < 20 {
+		return none
+	}
+	raw := unsafe { &UserStatsReceivedRaw(callback.data.data) }
+	return UserStatsReceived{
+		game_id:  raw.game_id
+		result:   raw.result
+		steam_id: raw.steam_id
+	}
+}
+
+// user_stats_stored parses a UserStatsStored_t payload.
+pub fn (callback Callback) user_stats_stored() ?UserStatsStored {
+	if callback.id != callback_user_stats_stored || callback.data.len < 12 {
+		return none
+	}
+	raw := unsafe { &UserStatsStoredRaw(callback.data.data) }
+	return UserStatsStored{
+		game_id: raw.game_id
+		result:  raw.result
+	}
+}
+
+// user_achievement_stored parses a UserAchievementStored_t payload.
+pub fn (callback Callback) user_achievement_stored() ?UserAchievementStored {
+	if callback.id != callback_user_achievement_stored {
+		return none
+	}
+	mut game_id := u64(0)
+	mut group := i32(0)
+	mut name := [128]char{}
+	mut current := u32(0)
+	mut max := u32(0)
+	if C.steam_user_achievement_stored_parse(callback.data.data, i32(callback.data.len), &game_id,
+		&group, &name[0], 128, &current, &max) == 0 {
+		return none
+	}
+	return UserAchievementStored{
+		game_id: game_id
+		group:   group != 0
+		name:    unsafe { cstring_to_vstring(&name[0]) }
+		current: current
+		max:     max
 	}
 }
 

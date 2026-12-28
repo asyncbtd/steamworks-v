@@ -102,11 +102,70 @@ fn test_user_api_requires_initialize() {
 	if _ := request_user_information(0, true) {
 		assert false, 'request_user_information should fail before initialize'
 	}
+	if _ := get_stat_int('NumWins') {
+		assert false, 'get_stat_int should fail before initialize'
+	}
+	if _ := get_stat_float('FeetTraveled') {
+		assert false, 'get_stat_float should fail before initialize'
+	}
+	if _ := set_stat_int('NumWins', 0) {
+		assert false, 'set_stat_int should fail before initialize'
+	}
+	if _ := set_stat_float('FeetTraveled', 0) {
+		assert false, 'set_stat_float should fail before initialize'
+	}
+	if _ := store_stats() {
+		assert false, 'store_stats should fail before initialize'
+	}
+	if _ := get_achievement('ACH_WIN_ONE_GAME') {
+		assert false, 'get_achievement should fail before initialize'
+	}
+	if _ := set_achievement('ACH_WIN_ONE_GAME') {
+		assert false, 'set_achievement should fail before initialize'
+	}
+	if _ := clear_achievement('ACH_WIN_ONE_GAME') {
+		assert false, 'clear_achievement should fail before initialize'
+	}
+	if _ := get_achievement_unlock_time('ACH_WIN_ONE_GAME') {
+		assert false, 'get_achievement_unlock_time should fail before initialize'
+	}
+	if _ := get_achievement_display_attribute('ACH_WIN_ONE_GAME', 'name') {
+		assert false, 'get_achievement_display_attribute should fail before initialize'
+	}
+	if _ := indicate_achievement_progress('ACH_WIN_ONE_GAME', 0, 1) {
+		assert false, 'indicate_achievement_progress should fail before initialize'
+	}
+	if _ := get_achievement_count() {
+		assert false, 'get_achievement_count should fail before initialize'
+	}
+	if _ := get_achievement_name(0) {
+		assert false, 'get_achievement_name should fail before initialize'
+	}
 	run_callbacks()
 	if _ := next_callback() {
 		assert false, 'next_callback should be empty before initialize'
 	}
 	shutdown()
+}
+
+fn test_persona_state_change_parses_payload() {
+	mut data := []u8{len: 12}
+	steam_id := u64(76561197993503090)
+	change_flags := i32(0x0001)
+	unsafe {
+		*(&u64(data.data)) = steam_id
+		*(&i32(u64(data.data) + 8)) = change_flags
+	}
+	callback := Callback{
+		id:   callback_persona_state_change
+		data: data
+	}
+	parsed := callback.persona_state_change() or {
+		assert false, 'persona_state_change should parse a 12-byte payload'
+		return
+	}
+	assert parsed.steam_id == steam_id
+	assert parsed.change_flags == change_flags
 }
 
 fn test_initialize_without_steam_returns_error() {

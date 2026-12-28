@@ -15,6 +15,14 @@ typedef struct {
 	int32_t m_cubParam;
 } steam_callback_msg;
 
+typedef struct {
+	uint64_t m_nGameID;
+	uint8_t m_bGroupAchievement;
+	char m_rgchAchievementName[128];
+	uint32_t m_nCurProgress;
+	uint32_t m_nMaxProgress;
+} steam_user_achievement_stored;
+
 #pragma pack(pop)
 
 typedef struct {
@@ -106,4 +114,18 @@ int steam_callback_queue_pop(int32_t *user, int32_t *id, uint8_t **data, int32_t
 
 void steam_callback_queue_release(uint8_t *data) {
 	free(data);
+}
+
+int steam_user_achievement_stored_parse(const uint8_t *data, int32_t size, uint64_t *game_id, int32_t *group, char *name, int32_t name_len, uint32_t *cur, uint32_t *max) {
+	if (data == 0 || size < (int32_t)sizeof(steam_user_achievement_stored) || name == 0 || name_len <= 0) {
+		return 0;
+	}
+	const steam_user_achievement_stored *stored = (const steam_user_achievement_stored *)data;
+	*game_id = stored->m_nGameID;
+	*group = stored->m_bGroupAchievement ? 1 : 0;
+	memset(name, 0, (size_t)name_len);
+	strncpy(name, stored->m_rgchAchievementName, (size_t)name_len - 1);
+	*cur = stored->m_nCurProgress;
+	*max = stored->m_nMaxProgress;
+	return 1;
 }

@@ -66,6 +66,10 @@ pub const input_pad_right = 1
 pub const input_pad_both = 2
 // dualsense_trigger_effect_size is the byte size of ScePadTriggerEffectParam.
 pub const dualsense_trigger_effect_size = 120
+// input_action_event_digital is a digital Steam Input action event.
+pub const input_action_event_digital = 0
+// input_action_event_analog is an analog Steam Input action event.
+pub const input_action_event_analog = 1
 
 // InputDigitalActionData is the current state of a digital Steam Input action.
 pub struct InputDigitalActionData {
@@ -103,6 +107,19 @@ pub struct InputBindingRevision {
 pub:
 	major i32
 	minor i32
+}
+
+// InputActionEvent is a Steam Input action state change.
+pub struct InputActionEvent {
+pub:
+	controller    u64
+	event_type    i32
+	action        u64
+	digital_state bool
+	analog_mode   i32
+	analog_x      f32
+	analog_y      f32
+	active        bool
 }
 
 type SteamAPISteamInputFn = fn () voidptr
@@ -150,10 +167,14 @@ type SteamAPIISteamInputGetDeviceBindingRevisionFn = fn (voidptr, u64, &i32, &i3
 type SteamAPIISteamInputGetRemotePlaySessionIDFn = fn (voidptr, u64) u32
 type SteamAPIISteamInputGetSessionInputConfigurationSettingsFn = fn (voidptr) u16
 type SteamAPIISteamInputSetDualSenseTriggerEffectFn = fn (voidptr, u64, voidptr)
+type SteamAPIISteamInputEnableActionEventCallbacksFn = fn (voidptr, voidptr)
 
 fn C.steam_input_get_digital_action_data(voidptr, voidptr, u64, u64, &u8, &u8)
 fn C.steam_input_get_analog_action_data(voidptr, voidptr, u64, u64, &i32, &f32, &f32, &u8)
 fn C.steam_input_get_motion_data(voidptr, voidptr, u64, &f32, &f32, &f32)
+fn C.steam_input_action_event_queue_clear()
+fn C.steam_input_action_event_hook(voidptr)
+fn C.steam_input_action_event_queue_pop(&u64, &i32, &u64, &i32, &f32, &f32, &u8, &u8) int
 
 // initialize_input starts the Steam Input interface.
 pub fn initialize_input(explicit_run_frame bool) !bool {
@@ -165,6 +186,7 @@ pub fn initialize_input(explicit_run_frame bool) !bool {
 // shutdown_input releases the Steam Input interface.
 pub fn shutdown_input() !bool {
 	input := steam_input()!
+	clear_input_action_event_callbacks(input)
 	func := SteamAPIISteamInputShutdownFn(bridge.sym('SteamAPI_ISteamInput_Shutdown')!)
 	return func(input)
 }
@@ -214,6 +236,40 @@ pub fn enable_input_device_callbacks() ! {
 	input := steam_input()!
 	func := SteamAPIISteamInputEnableDeviceCallbacksFn(bridge.sym('SteamAPI_ISteamInput_EnableDeviceCallbacks')!)
 	func(input)
+}
+
+// enable_input_action_event_callbacks installs a C hook that queues Steam Input action events.
+pub fn enable_input_action_event_callbacks() ! {
+	input := steam_input()!
+	C.steam_input_action_event_queue_clear()
+	func := SteamAPIISteamInputEnableActionEventCallbacksFn(bridge.sym('SteamAPI_ISteamInput_EnableActionEventCallbacks')!)
+	func(input, voidptr(C.steam_input_action_event_hook))
+}
+
+// next_input_action_event returns the next queued Steam Input action event, if any.
+pub fn next_input_action_event() ?InputActionEvent {
+	mut controller := u64(0)
+	mut event_type := i32(0)
+	mut action := u64(0)
+	mut analog_mode := i32(0)
+	mut analog_x := f32(0)
+	mut analog_y := f32(0)
+	mut digital_state := u8(0)
+	mut active := u8(0)
+	if C.steam_input_action_event_queue_pop(&controller, &event_type, &action, &analog_mode,
+		&analog_x, &analog_y, &digital_state, &active) == 0 {
+		return none
+	}
+	return InputActionEvent{
+		controller:    controller
+		event_type:    event_type
+		action:        action
+		digital_state: digital_state != 0
+		analog_mode:   analog_mode
+		analog_x:      analog_x
+		analog_y:      analog_y
+		active:        active != 0
+	}
 }
 
 // get_input_action_set_handle returns the handle of a named action set.
@@ -554,4 +610,12 @@ fn steam_input() !voidptr {
 		return error('Steam is not initialized')
 	}
 	return input
+}
+
+fn clear_input_action_event_callbacks(input voidptr) {
+	func := SteamAPIISteamInputEnableActionEventCallbacksFn(bridge.sym('SteamAPI_ISteamInput_EnableActionEventCallbacks') or {
+		return
+	})
+	func(input, unsafe { nil })
+	C.steam_input_action_event_queue_clear()
 }

@@ -49,6 +49,7 @@ pub fn shutdown() {
 		return
 	}
 	stop_manual_dispatch()
+	clear_warning_message_hook()
 	func := SteamAPIShutdownFn(bridge.sym('SteamAPI_Shutdown') or { return })
 	func()
 }

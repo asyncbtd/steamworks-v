@@ -40,4 +40,13 @@ void steam_input_get_digital_action_data(void *fn, void *self, uint64_t handle, 
 void steam_input_get_analog_action_data(void *fn, void *self, uint64_t handle, uint64_t action, int32_t *mode, float *x, float *y, uint8_t *active);
 void steam_input_get_motion_data(void *fn, void *self, uint64_t handle, float *quat, float *accel, float *vel);
 
+void steam_warning_queue_clear(void);
+void steam_warning_message_hook(int severity, const char *message);
+int steam_warning_queue_pop(int32_t *severity, char **message);
+void steam_warning_queue_release(char *message);
+
+void steam_input_action_event_queue_clear(void);
+void steam_input_action_event_hook(void *event);
+int steam_input_action_event_queue_pop(uint64_t *controller, int32_t *event_type, uint64_t *action, int32_t *analog_mode, float *analog_x, float *analog_y, uint8_t *digital_state, uint8_t *active);
+
 #endif

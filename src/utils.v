@@ -106,6 +106,10 @@ pub const steam_hardware_config_deck = 5
 pub const steam_hardware_config_machine = 6
 // steam_hardware_config_frame is the Steam Frame default settings profile.
 pub const steam_hardware_config_frame = 7
+// warning_severity_message is an informational Steam API message.
+pub const warning_severity_message = 0
+// warning_severity_warning is a Steam API warning.
+pub const warning_severity_warning = 1
 
 // ImageSize is the pixel size of a Steam image handle.
 pub struct ImageSize {
@@ -119,6 +123,13 @@ pub struct APICallResult {
 pub:
 	failed bool
 	data   []u8
+}
+
+// WarningMessage is a Steam API warning or informational message.
+pub struct WarningMessage {
+pub:
+	severity i32
+	message  string
 }
 
 type SteamAPISteamUtilsFn = fn () voidptr
@@ -160,6 +171,12 @@ type SteamAPIISteamUtilsDismissGamepadTextInputFn = fn (voidptr) bool
 type SteamAPIISteamUtilsIsRunningOnSteamHardwareFn = fn (voidptr) i32
 type SteamAPIISteamUtilsGetSteamHardwareDefaultConfigFn = fn (voidptr) i32
 type SteamAPIISteamUtilsIsRunningUnderProtonFn = fn (voidptr) bool
+type SteamAPIISteamUtilsSetWarningMessageHookFn = fn (voidptr, voidptr)
+
+fn C.steam_warning_queue_clear()
+fn C.steam_warning_message_hook(i32, &char)
+fn C.steam_warning_queue_pop(&i32, &&char) int
+fn C.steam_warning_queue_release(&char)
 
 // get_app_id returns the Steam App ID of the current process.
 pub fn get_app_id() !u32 {
@@ -466,6 +483,40 @@ pub fn is_running_under_proton() !bool {
 	utils := steam_utils()!
 	func := SteamAPIISteamUtilsIsRunningUnderProtonFn(bridge.sym('SteamAPI_ISteamUtils_IsRunningUnderProton')!)
 	return func(utils)
+}
+
+// set_warning_message_hook installs a C hook that queues Steam API warning messages.
+pub fn set_warning_message_hook() ! {
+	utils := steam_utils()!
+	C.steam_warning_queue_clear()
+	func := SteamAPIISteamUtilsSetWarningMessageHookFn(bridge.sym('SteamAPI_ISteamUtils_SetWarningMessageHook')!)
+	func(utils, voidptr(C.steam_warning_message_hook))
+}
+
+// next_warning_message returns the next queued Steam warning message, if any.
+pub fn next_warning_message() ?WarningMessage {
+	mut severity := i32(0)
+	mut message := &char(unsafe { nil })
+	if C.steam_warning_queue_pop(&severity, &message) == 0 {
+		return none
+	}
+	defer {
+		C.steam_warning_queue_release(message)
+	}
+	text := if isnil(message) { '' } else { unsafe { cstring_to_vstring(message) } }
+	return WarningMessage{
+		severity: severity
+		message:  text
+	}
+}
+
+fn clear_warning_message_hook() {
+	utils := steam_utils() or { return }
+	func := SteamAPIISteamUtilsSetWarningMessageHookFn(bridge.sym('SteamAPI_ISteamUtils_SetWarningMessageHook') or {
+		return
+	})
+	func(utils, unsafe { nil })
+	C.steam_warning_queue_clear()
 }
 
 fn steam_utils() !voidptr {

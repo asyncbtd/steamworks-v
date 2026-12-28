@@ -394,6 +394,9 @@ fn test_user_api_requires_initialize() {
 	if _ := is_running_under_proton() {
 		assert false, 'is_running_under_proton should fail before initialize'
 	}
+	if _ := set_warning_message_hook() {
+		assert false, 'set_warning_message_hook should fail before initialize'
+	}
 	if _ := initialize_input(true) {
 		assert false, 'initialize_input should fail before initialize'
 	}
@@ -417,6 +420,9 @@ fn test_user_api_requires_initialize() {
 	}
 	if _ := enable_input_device_callbacks() {
 		assert false, 'enable_input_device_callbacks should fail before initialize'
+	}
+	if _ := enable_input_action_event_callbacks() {
+		assert false, 'enable_input_action_event_callbacks should fail before initialize'
 	}
 	if _ := get_input_action_set_handle('menu') {
 		assert false, 'get_input_action_set_handle should fail before initialize'
@@ -2623,6 +2629,139 @@ fn test_parse_ugc_details_reads_title() {
 	parsed := parse_ugc_details(data, 0)
 	assert parsed.published_file_id == published_file_id
 	assert parsed.title == 'A'
+}
+
+fn test_steam_server_connect_failure_parses_payload() {
+	mut data := []u8{len: 8}
+	result := i32(3)
+	unsafe {
+		*(&i32(data.data)) = result
+		data[4] = 1
+	}
+	callback := Callback{
+		id:   callback_steam_server_connect_failure
+		data: data
+	}
+	parsed := callback.steam_server_connect_failure() or {
+		assert false, 'steam_server_connect_failure should parse an 8-byte payload'
+		return
+	}
+	assert parsed.result == result
+	assert parsed.still_retrying
+}
+
+fn test_duration_control_parses_payload() {
+	mut data := []u8{len: 32}
+	app_id := u32(480)
+	unsafe {
+		*(&i32(data.data)) = 1
+		*(&u32(u64(data.data) + 4)) = app_id
+		data[8] = 1
+		*(&i32(u64(data.data) + 12)) = 120
+		*(&i32(u64(data.data) + 24)) = 60
+		*(&i32(u64(data.data) + 28)) = 30
+	}
+	callback := Callback{
+		id:   callback_duration_control
+		data: data
+	}
+	parsed := callback.duration_control() or {
+		assert false, 'duration_control should parse a 32-byte payload'
+		return
+	}
+	assert parsed.app_id == app_id
+	assert parsed.applicable
+	assert parsed.seconds_last_5h == 120
+	assert parsed.seconds_today == 60
+	assert parsed.seconds_remaining == 30
+}
+
+fn test_friends_enumerate_following_list_parses_payload() {
+	mut data := []u8{len: 412}
+	steam_id := u64(76561198409417758)
+	unsafe {
+		*(&i32(data.data)) = 1
+		*(&u64(u64(data.data) + 4)) = steam_id
+		*(&i32(u64(data.data) + 404)) = 1
+		*(&i32(u64(data.data) + 408)) = 1
+	}
+	callback := Callback{
+		id:   callback_friends_enumerate_following_list
+		data: data
+	}
+	parsed := callback.friends_enumerate_following_list() or {
+		assert false, 'friends_enumerate_following_list should parse a 412-byte payload'
+		return
+	}
+	assert parsed.steam_ids == [steam_id]
+	assert parsed.results_returned == 1
+	assert parsed.total_result_count == 1
+}
+
+fn test_warning_message_hook_queues_payload() {
+	C.steam_warning_queue_clear()
+	C.steam_warning_message_hook(warning_severity_warning, c'Steam API warning')
+	parsed := next_warning_message() or {
+		assert false, 'next_warning_message should return the queued warning'
+		return
+	}
+	assert parsed.severity == warning_severity_warning
+	assert parsed.message == 'Steam API warning'
+	if _ := next_warning_message() {
+		assert false, 'next_warning_message should be empty after the last warning'
+	}
+}
+
+fn test_input_action_event_hook_queues_digital_payload() {
+	C.steam_input_action_event_queue_clear()
+	mut data := []u8{len: 33}
+	controller := u64(7)
+	action := u64(11)
+	unsafe {
+		*(&u64(data.data)) = controller
+		*(&i32(u64(data.data) + 8)) = input_action_event_digital
+		*(&u64(u64(data.data) + 12)) = action
+		data[20] = 1
+		data[21] = 1
+	}
+	C.steam_input_action_event_hook(data.data)
+	parsed := next_input_action_event() or {
+		assert false, 'next_input_action_event should return the queued digital event'
+		return
+	}
+	assert parsed.controller == controller
+	assert parsed.event_type == input_action_event_digital
+	assert parsed.action == action
+	assert parsed.digital_state
+	assert parsed.active
+}
+
+fn test_input_action_event_hook_queues_analog_payload() {
+	C.steam_input_action_event_queue_clear()
+	mut data := []u8{len: 33}
+	controller := u64(8)
+	action := u64(12)
+	unsafe {
+		*(&u64(data.data)) = controller
+		*(&i32(u64(data.data) + 8)) = input_action_event_analog
+		*(&u64(u64(data.data) + 12)) = action
+		*(&i32(u64(data.data) + 20)) = 2
+		*(&f32(u64(data.data) + 24)) = 0.5
+		*(&f32(u64(data.data) + 28)) = -0.25
+		data[32] = 1
+	}
+	C.steam_input_action_event_hook(data.data)
+	parsed := next_input_action_event() or {
+		assert false, 'next_input_action_event should return the queued analog event'
+		return
+	}
+	assert parsed.controller == controller
+	assert parsed.event_type == input_action_event_analog
+	assert parsed.action == action
+	assert parsed.analog_mode == 2
+	assert parsed.analog_x == 0.5
+	assert parsed.analog_y == -0.25
+	assert parsed.active
 }
 
 fn test_initialize_without_steam_returns_error() {

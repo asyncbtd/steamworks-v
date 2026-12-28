@@ -142,6 +142,44 @@ pub const callback_remote_play_session_avatar_loaded = 5704
 pub const callback_timeline_game_phase_recording_exists = 6001
 // callback_timeline_event_recording_exists is issued when a timeline event recording query completes.
 pub const callback_timeline_event_recording_exists = 6002
+// callback_ugc_query_completed is issued when a Workshop query completes.
+pub const callback_ugc_query_completed = 3401
+// callback_ugc_details_result is issued when a Workshop details request completes.
+pub const callback_ugc_details_result = 3402
+// callback_ugc_item_created is issued when a Workshop item is created.
+pub const callback_ugc_item_created = 3403
+// callback_ugc_item_update_submitted is issued when a Workshop item update is submitted.
+pub const callback_ugc_item_update_submitted = 3404
+// callback_ugc_item_installed is issued when a Workshop item is installed or updated.
+pub const callback_ugc_item_installed = 3405
+// callback_ugc_item_downloaded is issued when a Workshop item download completes.
+pub const callback_ugc_item_downloaded = 3406
+// callback_ugc_favorite_changed is issued when a Workshop favorite is added or removed.
+pub const callback_ugc_favorite_changed = 3407
+// callback_ugc_item_vote_set is issued when a Workshop item vote is stored.
+pub const callback_ugc_item_vote_set = 3408
+// callback_ugc_item_vote_got is issued when a Workshop item vote is retrieved.
+pub const callback_ugc_item_vote_got = 3409
+// callback_ugc_playtime_tracking_started is issued when Workshop playtime tracking starts.
+pub const callback_ugc_playtime_tracking_started = 3410
+// callback_ugc_playtime_tracking_stopped is issued when Workshop playtime tracking stops.
+pub const callback_ugc_playtime_tracking_stopped = 3411
+// callback_ugc_dependency_added is issued when a Workshop item dependency is added.
+pub const callback_ugc_dependency_added = 3412
+// callback_ugc_dependency_removed is issued when a Workshop item dependency is removed.
+pub const callback_ugc_dependency_removed = 3413
+// callback_ugc_app_dependency_added is issued when a Workshop app dependency is added.
+pub const callback_ugc_app_dependency_added = 3414
+// callback_ugc_app_dependency_removed is issued when a Workshop app dependency is removed.
+pub const callback_ugc_app_dependency_removed = 3415
+// callback_ugc_app_dependencies_got is issued when Workshop app dependencies are retrieved.
+pub const callback_ugc_app_dependencies_got = 3416
+// callback_ugc_item_deleted is issued when a Workshop item is deleted.
+pub const callback_ugc_item_deleted = 3417
+// callback_ugc_subscribed_items_changed is issued when the subscribed Workshop item list changes.
+pub const callback_ugc_subscribed_items_changed = 3418
+// callback_workshop_eula_status is issued when the Workshop EULA status is retrieved.
+pub const callback_workshop_eula_status = 3420
 
 // Callback is a Steamworks event delivered by run_callbacks.
 pub struct Callback {
@@ -529,6 +567,138 @@ pub struct TimelineEventRecordingExists {
 pub:
 	event_id         u64
 	recording_exists bool
+}
+
+// UGCQueryCompleted is the typed payload of callback_ugc_query_completed.
+pub struct UGCQueryCompleted {
+pub:
+	handle      u64
+	result      i32
+	results     u32
+	total       u32
+	cached      bool
+	next_cursor string
+}
+
+// UGCDetailsResult is the typed payload of callback_ugc_details_result.
+pub struct UGCDetailsResult {
+pub:
+	details UGCDetails
+	cached  bool
+}
+
+// UGCItemCreated is the typed payload of callback_ugc_item_created.
+pub struct UGCItemCreated {
+pub:
+	result            i32
+	published_file_id u64
+	needs_legal       bool
+}
+
+// UGCItemUpdateSubmitted is the typed payload of callback_ugc_item_update_submitted.
+pub struct UGCItemUpdateSubmitted {
+pub:
+	result            i32
+	needs_legal       bool
+	published_file_id u64
+}
+
+// UGCItemInstalled is the typed payload of callback_ugc_item_installed.
+pub struct UGCItemInstalled {
+pub:
+	app_id            u32
+	published_file_id u64
+	legacy_content    u64
+	manifest_id       u64
+}
+
+// UGCItemDownloaded is the typed payload of callback_ugc_item_downloaded.
+pub struct UGCItemDownloaded {
+pub:
+	app_id            u32
+	published_file_id u64
+	result            i32
+}
+
+// UGCFavoriteChanged is the typed payload of callback_ugc_favorite_changed.
+pub struct UGCFavoriteChanged {
+pub:
+	published_file_id u64
+	result            i32
+	was_add           bool
+}
+
+// UGCItemVoteSet is the typed payload of callback_ugc_item_vote_set.
+pub struct UGCItemVoteSet {
+pub:
+	published_file_id u64
+	result            i32
+	vote_up           bool
+}
+
+// UGCItemVoteGot is the typed payload of callback_ugc_item_vote_got.
+pub struct UGCItemVoteGot {
+pub:
+	published_file_id u64
+	result            i32
+	voted_up          bool
+	voted_down        bool
+	vote_skipped      bool
+}
+
+// UGCPlaytimeTracking is the typed payload of playtime tracking callbacks.
+pub struct UGCPlaytimeTracking {
+pub:
+	result i32
+}
+
+// UGCDependencyChanged is the typed payload of dependency add and remove callbacks.
+pub struct UGCDependencyChanged {
+pub:
+	result                  i32
+	published_file_id       u64
+	child_published_file_id u64
+}
+
+// UGCAppDependencyChanged is the typed payload of app dependency add and remove callbacks.
+pub struct UGCAppDependencyChanged {
+pub:
+	result            i32
+	published_file_id u64
+	app_id            u32
+}
+
+// UGCAppDependencies is the typed payload of callback_ugc_app_dependencies_got.
+pub struct UGCAppDependencies {
+pub:
+	result            i32
+	published_file_id u64
+	app_ids           []u32
+	total             u32
+}
+
+// UGCItemDeleted is the typed payload of callback_ugc_item_deleted.
+pub struct UGCItemDeleted {
+pub:
+	result            i32
+	published_file_id u64
+}
+
+// UGCSubscribedItemsChanged is the typed payload of callback_ugc_subscribed_items_changed.
+pub struct UGCSubscribedItemsChanged {
+pub:
+	app_id u32
+}
+
+// WorkshopEULAStatus is the typed payload of callback_workshop_eula_status.
+pub struct WorkshopEULAStatus {
+pub:
+	result       i32
+	app_id       u32
+	version      u32
+	action_time  u32
+	accepted     bool
+	needs_action bool
 }
 
 @[packed]
@@ -1246,6 +1416,236 @@ pub fn (callback Callback) timeline_event_recording_exists() ?TimelineEventRecor
 	return TimelineEventRecordingExists{
 		event_id:         callback_u64(callback.data, 0)
 		recording_exists: callback.data[8] != 0
+	}
+}
+
+// ugc_query_completed parses a SteamUGCQueryCompleted_t payload.
+pub fn (callback Callback) ugc_query_completed() ?UGCQueryCompleted {
+	if callback.id != callback_ugc_query_completed || callback.data.len < 277 {
+		return none
+	}
+	return UGCQueryCompleted{
+		handle:      callback_u64(callback.data, 0)
+		result:      callback_i32(callback.data, 8)
+		results:     callback_u32(callback.data, 12)
+		total:       callback_u32(callback.data, 16)
+		cached:      callback.data[20] != 0
+		next_cursor: callback_string(callback.data, 21, 256)
+	}
+}
+
+// ugc_details_result parses a SteamUGCRequestUGCDetailsResult_t payload.
+pub fn (callback Callback) ugc_details_result() ?UGCDetailsResult {
+	if callback.id != callback_ugc_details_result || callback.data.len < 9773 {
+		return none
+	}
+	return UGCDetailsResult{
+		details: parse_ugc_details(callback.data, 0)
+		cached:  callback.data[9772] != 0
+	}
+}
+
+// ugc_item_created parses a CreateItemResult_t payload.
+pub fn (callback Callback) ugc_item_created() ?UGCItemCreated {
+	if callback.id != callback_ugc_item_created || callback.data.len < 13 {
+		return none
+	}
+	return UGCItemCreated{
+		result:            callback_i32(callback.data, 0)
+		published_file_id: callback_u64(callback.data, 4)
+		needs_legal:       callback.data[12] != 0
+	}
+}
+
+// ugc_item_update_submitted parses a SubmitItemUpdateResult_t payload.
+pub fn (callback Callback) ugc_item_update_submitted() ?UGCItemUpdateSubmitted {
+	if callback.id != callback_ugc_item_update_submitted || callback.data.len < 16 {
+		return none
+	}
+	return UGCItemUpdateSubmitted{
+		result:            callback_i32(callback.data, 0)
+		needs_legal:       callback.data[4] != 0
+		published_file_id: callback_u64(callback.data, 8)
+	}
+}
+
+// ugc_item_installed parses an ItemInstalled_t payload.
+pub fn (callback Callback) ugc_item_installed() ?UGCItemInstalled {
+	if callback.id != callback_ugc_item_installed || callback.data.len < 28 {
+		return none
+	}
+	return UGCItemInstalled{
+		app_id:            callback_u32(callback.data, 0)
+		published_file_id: callback_u64(callback.data, 4)
+		legacy_content:    callback_u64(callback.data, 12)
+		manifest_id:       callback_u64(callback.data, 20)
+	}
+}
+
+// ugc_item_downloaded parses a DownloadItemResult_t payload.
+pub fn (callback Callback) ugc_item_downloaded() ?UGCItemDownloaded {
+	if callback.id != callback_ugc_item_downloaded || callback.data.len < 16 {
+		return none
+	}
+	return UGCItemDownloaded{
+		app_id:            callback_u32(callback.data, 0)
+		published_file_id: callback_u64(callback.data, 4)
+		result:            callback_i32(callback.data, 12)
+	}
+}
+
+// ugc_favorite_changed parses a UserFavoriteItemsListChanged_t payload.
+pub fn (callback Callback) ugc_favorite_changed() ?UGCFavoriteChanged {
+	if callback.id != callback_ugc_favorite_changed || callback.data.len < 13 {
+		return none
+	}
+	return UGCFavoriteChanged{
+		published_file_id: callback_u64(callback.data, 0)
+		result:            callback_i32(callback.data, 8)
+		was_add:           callback.data[12] != 0
+	}
+}
+
+// ugc_item_vote_set parses a SetUserItemVoteResult_t payload.
+pub fn (callback Callback) ugc_item_vote_set() ?UGCItemVoteSet {
+	if callback.id != callback_ugc_item_vote_set || callback.data.len < 13 {
+		return none
+	}
+	return UGCItemVoteSet{
+		published_file_id: callback_u64(callback.data, 0)
+		result:            callback_i32(callback.data, 8)
+		vote_up:           callback.data[12] != 0
+	}
+}
+
+// ugc_item_vote_got parses a GetUserItemVoteResult_t payload.
+pub fn (callback Callback) ugc_item_vote_got() ?UGCItemVoteGot {
+	if callback.id != callback_ugc_item_vote_got || callback.data.len < 15 {
+		return none
+	}
+	return UGCItemVoteGot{
+		published_file_id: callback_u64(callback.data, 0)
+		result:            callback_i32(callback.data, 8)
+		voted_up:          callback.data[12] != 0
+		voted_down:        callback.data[13] != 0
+		vote_skipped:      callback.data[14] != 0
+	}
+}
+
+// ugc_playtime_tracking_started parses a StartPlaytimeTrackingResult_t payload.
+pub fn (callback Callback) ugc_playtime_tracking_started() ?UGCPlaytimeTracking {
+	if callback.id != callback_ugc_playtime_tracking_started || callback.data.len < 4 {
+		return none
+	}
+	return UGCPlaytimeTracking{
+		result: callback_i32(callback.data, 0)
+	}
+}
+
+// ugc_playtime_tracking_stopped parses a StopPlaytimeTrackingResult_t payload.
+pub fn (callback Callback) ugc_playtime_tracking_stopped() ?UGCPlaytimeTracking {
+	if callback.id != callback_ugc_playtime_tracking_stopped || callback.data.len < 4 {
+		return none
+	}
+	return UGCPlaytimeTracking{
+		result: callback_i32(callback.data, 0)
+	}
+}
+
+// ugc_dependency_added parses an AddUGCDependencyResult_t payload.
+pub fn (callback Callback) ugc_dependency_added() ?UGCDependencyChanged {
+	return callback.ugc_dependency_changed(callback_ugc_dependency_added)
+}
+
+// ugc_dependency_removed parses a RemoveUGCDependencyResult_t payload.
+pub fn (callback Callback) ugc_dependency_removed() ?UGCDependencyChanged {
+	return callback.ugc_dependency_changed(callback_ugc_dependency_removed)
+}
+
+// ugc_app_dependency_added parses an AddAppDependencyResult_t payload.
+pub fn (callback Callback) ugc_app_dependency_added() ?UGCAppDependencyChanged {
+	return callback.ugc_app_dependency_changed(callback_ugc_app_dependency_added)
+}
+
+// ugc_app_dependency_removed parses a RemoveAppDependencyResult_t payload.
+pub fn (callback Callback) ugc_app_dependency_removed() ?UGCAppDependencyChanged {
+	return callback.ugc_app_dependency_changed(callback_ugc_app_dependency_removed)
+}
+
+// ugc_app_dependencies_got parses a GetAppDependenciesResult_t payload.
+pub fn (callback Callback) ugc_app_dependencies_got() ?UGCAppDependencies {
+	if callback.id != callback_ugc_app_dependencies_got || callback.data.len < 148 {
+		return none
+	}
+	count := callback_u32(callback.data, 140)
+	limit := if count < 32 { count } else { u32(32) }
+	mut app_ids := []u32{cap: int(limit)}
+	for i in 0 .. int(limit) {
+		app_ids << callback_u32(callback.data, 12 + i * 4)
+	}
+	return UGCAppDependencies{
+		result:            callback_i32(callback.data, 0)
+		published_file_id: callback_u64(callback.data, 4)
+		app_ids:           app_ids
+		total:             callback_u32(callback.data, 144)
+	}
+}
+
+// ugc_item_deleted parses a DeleteItemResult_t payload.
+pub fn (callback Callback) ugc_item_deleted() ?UGCItemDeleted {
+	if callback.id != callback_ugc_item_deleted || callback.data.len < 12 {
+		return none
+	}
+	return UGCItemDeleted{
+		result:            callback_i32(callback.data, 0)
+		published_file_id: callback_u64(callback.data, 4)
+	}
+}
+
+// ugc_subscribed_items_changed parses a UserSubscribedItemsListChanged_t payload.
+pub fn (callback Callback) ugc_subscribed_items_changed() ?UGCSubscribedItemsChanged {
+	if callback.id != callback_ugc_subscribed_items_changed || callback.data.len < 4 {
+		return none
+	}
+	return UGCSubscribedItemsChanged{
+		app_id: callback_u32(callback.data, 0)
+	}
+}
+
+// workshop_eula_status parses a WorkshopEULAStatus_t payload.
+pub fn (callback Callback) workshop_eula_status() ?WorkshopEULAStatus {
+	if callback.id != callback_workshop_eula_status || callback.data.len < 18 {
+		return none
+	}
+	return WorkshopEULAStatus{
+		result:       callback_i32(callback.data, 0)
+		app_id:       callback_u32(callback.data, 4)
+		version:      callback_u32(callback.data, 8)
+		action_time:  callback_u32(callback.data, 12)
+		accepted:     callback.data[16] != 0
+		needs_action: callback.data[17] != 0
+	}
+}
+
+fn (callback Callback) ugc_dependency_changed(id int) ?UGCDependencyChanged {
+	if callback.id != id || callback.data.len < 20 {
+		return none
+	}
+	return UGCDependencyChanged{
+		result:                  callback_i32(callback.data, 0)
+		published_file_id:       callback_u64(callback.data, 4)
+		child_published_file_id: callback_u64(callback.data, 12)
+	}
+}
+
+fn (callback Callback) ugc_app_dependency_changed(id int) ?UGCAppDependencyChanged {
+	if callback.id != id || callback.data.len < 16 {
+		return none
+	}
+	return UGCAppDependencyChanged{
+		result:            callback_i32(callback.data, 0)
+		published_file_id: callback_u64(callback.data, 4)
+		app_id:            callback_u32(callback.data, 12)
 	}
 }
 

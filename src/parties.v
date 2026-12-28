@@ -64,8 +64,8 @@ type SteamAPIISteamPartiesOnReservationCompletedFn = fn (voidptr, u64, u64)
 type SteamAPIISteamPartiesCancelReservationFn = fn (voidptr, u64, u64)
 type SteamAPIISteamPartiesChangeNumOpenSlotsFn = fn (voidptr, u64, u32) u64
 type SteamAPIISteamPartiesDestroyBeaconFn = fn (voidptr, u64) bool
-
-fn C.steam_parties_get_beacon_location_data(voidptr, voidptr, i32, u64, i32, &char, i32) i32
+type SteamAPIISteamPartiesGetBeaconLocationDataSysVFn = fn (voidptr, i64, &char, i64, i64, i64, u64, u64) bool
+type SteamAPIISteamPartiesGetBeaconLocationDataArm64Fn = fn (voidptr, u64, u64, i32, &char, i32) bool
 
 // get_active_party_beacon_count returns the number of active party beacons.
 pub fn get_active_party_beacon_count() !u32 {
@@ -180,12 +180,26 @@ pub fn destroy_party_beacon(beacon u64) !bool {
 pub fn get_party_beacon_location_data(location PartyBeaconLocation, data i32) !string {
 	parties := steam_parties()!
 	func := bridge.sym('SteamAPI_ISteamParties_GetBeaconLocationData')!
+	raw := pack_party_beacon_location(location)
+	mut slots := [2]u64{}
+	unsafe { vmemcpy(&slots[0], raw.data, raw.len) }
 	mut buffer := []u8{len: party_beacon_location_data_len}
-	if C.steam_parties_get_beacon_location_data(func, parties, location.kind, location.location_id,
-		data, &char(buffer.data), i32(buffer.len)) == 0 {
+	out := &char(buffer.data)
+	mut ok := false
+	$if amd64 && !windows {
+		// TCC misplaces this by-value struct: the zeros fill r8 and r9 so both slots go to the stack.
+		call := SteamAPIISteamPartiesGetBeaconLocationDataSysVFn(func)
+		ok = call(parties, i64(data), out, i64(buffer.len), 0, 0, slots[0], slots[1])
+	} $else $if arm64 && !windows {
+		call := SteamAPIISteamPartiesGetBeaconLocationDataArm64Fn(func)
+		ok = call(parties, slots[0], slots[1], data, out, i32(buffer.len))
+	} $else {
+		return error('Steam party beacon location data is not supported on this platform')
+	}
+	if !ok {
 		return error('Steam party beacon location data is unavailable')
 	}
-	return native_cstring(&char(buffer.data))
+	return native_cstring(out)
 }
 
 fn get_available_party_beacon_location_count() !u32 {

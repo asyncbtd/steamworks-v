@@ -1,0 +1,27 @@
+#ifndef STEAMWORKS_BRIDGE_NATIVE_H
+#define STEAMWORKS_BRIDGE_NATIVE_H
+
+#include <stdint.h>
+
+void steam_native_set_handle(void *handle);
+void *steam_native_handle(void);
+
+void *steam_callback_msg_new(void);
+void steam_callback_msg_free(void *msg);
+int32_t steam_callback_msg_user(void *msg);
+int32_t steam_callback_msg_id(void *msg);
+void *steam_callback_msg_param(void *msg);
+int32_t steam_callback_msg_size(void *msg);
+
+void steam_callback_queue_clear(void);
+int steam_callback_queue_push(int32_t user, int32_t id, const uint8_t *data, int32_t size);
+int steam_callback_queue_pop(int32_t *user, int32_t *id, void **data, int32_t *size);
+void steam_callback_queue_release(uint8_t *data);
+
+int steam_user_achievement_stored_parse(const uint8_t *data, int32_t size, uint64_t *game_id, int32_t *group, char *name, int32_t name_len, uint32_t *cur, uint32_t *max);
+
+void steam_input_get_digital_action_data(void *fn, void *self, uint64_t handle, uint64_t action, uint8_t *state, uint8_t *active);
+void steam_input_get_analog_action_data(void *fn, void *self, uint64_t handle, uint64_t action, int32_t *mode, float *x, float *y, uint8_t *active);
+void steam_input_get_motion_data(void *fn, void *self, uint64_t handle, float *quat, float *accel, float *vel);
+
+#endif

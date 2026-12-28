@@ -130,6 +130,18 @@ pub const callback_change_party_beacon_slots = 5304
 pub const callback_available_party_beacon_locations_updated = 5305
 // callback_active_party_beacons_updated is issued when the active party beacon list changes.
 pub const callback_active_party_beacons_updated = 5306
+// callback_remote_play_session_connected is issued when a Remote Play session connects.
+pub const callback_remote_play_session_connected = 5701
+// callback_remote_play_session_disconnected is issued when a Remote Play session disconnects.
+pub const callback_remote_play_session_disconnected = 5702
+// callback_remote_play_together_guest_invite is issued when a Remote Play Together guest invite is created.
+pub const callback_remote_play_together_guest_invite = 5703
+// callback_remote_play_session_avatar_loaded is issued when a Remote Play session avatar is ready.
+pub const callback_remote_play_session_avatar_loaded = 5704
+// callback_timeline_game_phase_recording_exists is issued when a game phase recording query completes.
+pub const callback_timeline_game_phase_recording_exists = 6001
+// callback_timeline_event_recording_exists is issued when a timeline event recording query completes.
+pub const callback_timeline_event_recording_exists = 6002
 
 // Callback is a Steamworks event delivered by run_callbacks.
 pub struct Callback {
@@ -473,6 +485,50 @@ pub:
 pub struct ChangePartyBeaconSlots {
 pub:
 	result i32
+}
+
+// RemotePlaySessionConnected is the typed payload of callback_remote_play_session_connected.
+pub struct RemotePlaySessionConnected {
+pub:
+	session_id u32
+}
+
+// RemotePlaySessionDisconnected is the typed payload of callback_remote_play_session_disconnected.
+pub struct RemotePlaySessionDisconnected {
+pub:
+	session_id u32
+}
+
+// RemotePlayTogetherGuestInvite is the typed payload of callback_remote_play_together_guest_invite.
+pub struct RemotePlayTogetherGuestInvite {
+pub:
+	connect_url string
+}
+
+// RemotePlaySessionAvatarLoaded is the typed payload of callback_remote_play_session_avatar_loaded.
+pub struct RemotePlaySessionAvatarLoaded {
+pub:
+	session_id u32
+	image      i32
+	width      i32
+	height     i32
+}
+
+// TimelineGamePhaseRecordingExists is the typed payload of callback_timeline_game_phase_recording_exists.
+pub struct TimelineGamePhaseRecordingExists {
+pub:
+	phase_id         string
+	recording_ms     u64
+	longest_clip_ms  u64
+	clip_count       u32
+	screenshot_count u32
+}
+
+// TimelineEventRecordingExists is the typed payload of callback_timeline_event_recording_exists.
+pub struct TimelineEventRecordingExists {
+pub:
+	event_id         u64
+	recording_exists bool
 }
 
 @[packed]
@@ -1123,6 +1179,74 @@ pub fn (callback Callback) available_party_beacon_locations_updated() bool {
 // active_party_beacons_updated reports an ActiveBeaconsUpdated_t payload.
 pub fn (callback Callback) active_party_beacons_updated() bool {
 	return callback.id == callback_active_party_beacons_updated
+}
+
+// remote_play_session_connected parses a SteamRemotePlaySessionConnected_t payload.
+pub fn (callback Callback) remote_play_session_connected() ?RemotePlaySessionConnected {
+	if callback.id != callback_remote_play_session_connected || callback.data.len < 4 {
+		return none
+	}
+	return RemotePlaySessionConnected{
+		session_id: callback_u32(callback.data, 0)
+	}
+}
+
+// remote_play_session_disconnected parses a SteamRemotePlaySessionDisconnected_t payload.
+pub fn (callback Callback) remote_play_session_disconnected() ?RemotePlaySessionDisconnected {
+	if callback.id != callback_remote_play_session_disconnected || callback.data.len < 4 {
+		return none
+	}
+	return RemotePlaySessionDisconnected{
+		session_id: callback_u32(callback.data, 0)
+	}
+}
+
+// remote_play_together_guest_invite parses a SteamRemotePlayTogetherGuestInvite_t payload.
+pub fn (callback Callback) remote_play_together_guest_invite() ?RemotePlayTogetherGuestInvite {
+	if callback.id != callback_remote_play_together_guest_invite || callback.data.len < 1024 {
+		return none
+	}
+	return RemotePlayTogetherGuestInvite{
+		connect_url: callback_string(callback.data, 0, 1024)
+	}
+}
+
+// remote_play_session_avatar_loaded parses a SteamRemotePlaySessionAvatarLoaded_t payload.
+pub fn (callback Callback) remote_play_session_avatar_loaded() ?RemotePlaySessionAvatarLoaded {
+	if callback.id != callback_remote_play_session_avatar_loaded || callback.data.len < 16 {
+		return none
+	}
+	return RemotePlaySessionAvatarLoaded{
+		session_id: callback_u32(callback.data, 0)
+		image:      callback_i32(callback.data, 4)
+		width:      callback_i32(callback.data, 8)
+		height:     callback_i32(callback.data, 12)
+	}
+}
+
+// timeline_game_phase_recording_exists parses a SteamTimelineGamePhaseRecordingExists_t payload.
+pub fn (callback Callback) timeline_game_phase_recording_exists() ?TimelineGamePhaseRecordingExists {
+	if callback.id != callback_timeline_game_phase_recording_exists || callback.data.len < 88 {
+		return none
+	}
+	return TimelineGamePhaseRecordingExists{
+		phase_id:         callback_string(callback.data, 0, 64)
+		recording_ms:     callback_u64(callback.data, 64)
+		longest_clip_ms:  callback_u64(callback.data, 72)
+		clip_count:       callback_u32(callback.data, 80)
+		screenshot_count: callback_u32(callback.data, 84)
+	}
+}
+
+// timeline_event_recording_exists parses a SteamTimelineEventRecordingExists_t payload.
+pub fn (callback Callback) timeline_event_recording_exists() ?TimelineEventRecordingExists {
+	if callback.id != callback_timeline_event_recording_exists || callback.data.len < 9 {
+		return none
+	}
+	return TimelineEventRecordingExists{
+		event_id:         callback_u64(callback.data, 0)
+		recording_exists: callback.data[8] != 0
+	}
 }
 
 fn start_manual_dispatch() ! {

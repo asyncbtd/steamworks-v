@@ -1,3 +1,5 @@
+#include "native.h"
+
 static void *steam_native_handle_value;
 
 void steam_native_set_handle(void *handle) {

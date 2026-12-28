@@ -1,6 +1,7 @@
-#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+
+#include "native.h"
 
 #if defined(__linux__) || defined(__APPLE__) || defined(__FreeBSD__)
 #pragma pack(push, 4)
@@ -107,7 +108,7 @@ int steam_callback_queue_push(int32_t user, int32_t id, const uint8_t *data, int
 	return 1;
 }
 
-int steam_callback_queue_pop(int32_t *user, int32_t *id, uint8_t **data, int32_t *size) {
+int steam_callback_queue_pop(int32_t *user, int32_t *id, void **data, int32_t *size) {
 	if (steam_callback_queue_index >= steam_callback_queue_count) {
 		steam_callback_queue_clear();
 		return 0;

@@ -1,4 +1,4 @@
-#include <stdint.h>
+#include "native.h"
 
 #pragma pack(push, 1)
 typedef struct {

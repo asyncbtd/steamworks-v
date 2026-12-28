@@ -324,6 +324,162 @@ fn test_user_api_requires_initialize() {
 	if _ := request_friend_rich_presence(0) {
 		assert false, 'request_friend_rich_presence should fail before initialize'
 	}
+	if _ := get_friend_relationship(0) {
+		assert false, 'get_friend_relationship should fail before initialize'
+	}
+	if _ := get_friend_game_played(0) {
+		assert false, 'get_friend_game_played should fail before initialize'
+	}
+	if _ := get_friend_persona_name_history(0, 0) {
+		assert false, 'get_friend_persona_name_history should fail before initialize'
+	}
+	if _ := get_friends_group_count() {
+		assert false, 'get_friends_group_count should fail before initialize'
+	}
+	if _ := get_friends_group_id_by_index(0) {
+		assert false, 'get_friends_group_id_by_index should fail before initialize'
+	}
+	if _ := get_friends_group_name(0) {
+		assert false, 'get_friends_group_name should fail before initialize'
+	}
+	if _ := get_friends_group_members_count(0) {
+		assert false, 'get_friends_group_members_count should fail before initialize'
+	}
+	if _ := get_friends_group_members_list(0) {
+		assert false, 'get_friends_group_members_list should fail before initialize'
+	}
+	if _ := get_clan_count() {
+		assert false, 'get_clan_count should fail before initialize'
+	}
+	if _ := get_clan_by_index(0) {
+		assert false, 'get_clan_by_index should fail before initialize'
+	}
+	if _ := get_clan_name(0) {
+		assert false, 'get_clan_name should fail before initialize'
+	}
+	if _ := get_clan_tag(0) {
+		assert false, 'get_clan_tag should fail before initialize'
+	}
+	if _ := get_clan_activity_counts(0) {
+		assert false, 'get_clan_activity_counts should fail before initialize'
+	}
+	if _ := download_clan_activity_counts([u64(0)]) {
+		assert false, 'download_clan_activity_counts should fail before initialize'
+	}
+	if _ := get_friend_count_from_source(0) {
+		assert false, 'get_friend_count_from_source should fail before initialize'
+	}
+	if _ := get_friend_from_source_by_index(0, 0) {
+		assert false, 'get_friend_from_source_by_index should fail before initialize'
+	}
+	if _ := is_user_in_source(0, 0) {
+		assert false, 'is_user_in_source should fail before initialize'
+	}
+	if _ := set_in_game_voice_speaking(0, false) {
+		assert false, 'set_in_game_voice_speaking should fail before initialize'
+	}
+	if _ := set_played_with(0) {
+		assert false, 'set_played_with should fail before initialize'
+	}
+	if _ := request_clan_officer_list(0) {
+		assert false, 'request_clan_officer_list should fail before initialize'
+	}
+	if _ := get_clan_owner(0) {
+		assert false, 'get_clan_owner should fail before initialize'
+	}
+	if _ := get_clan_officer_count(0) {
+		assert false, 'get_clan_officer_count should fail before initialize'
+	}
+	if _ := get_clan_officer_by_index(0, 0) {
+		assert false, 'get_clan_officer_by_index should fail before initialize'
+	}
+	if _ := invite_user_to_game(0, '+connect') {
+		assert false, 'invite_user_to_game should fail before initialize'
+	}
+	if _ := get_coplay_friend_count() {
+		assert false, 'get_coplay_friend_count should fail before initialize'
+	}
+	if _ := get_coplay_friend(0) {
+		assert false, 'get_coplay_friend should fail before initialize'
+	}
+	if _ := get_friend_coplay_time(0) {
+		assert false, 'get_friend_coplay_time should fail before initialize'
+	}
+	if _ := get_friend_coplay_game(0) {
+		assert false, 'get_friend_coplay_game should fail before initialize'
+	}
+	if _ := join_clan_chat_room(0) {
+		assert false, 'join_clan_chat_room should fail before initialize'
+	}
+	if _ := leave_clan_chat_room(0) {
+		assert false, 'leave_clan_chat_room should fail before initialize'
+	}
+	if _ := get_clan_chat_member_count(0) {
+		assert false, 'get_clan_chat_member_count should fail before initialize'
+	}
+	if _ := get_chat_member_by_index(0, 0) {
+		assert false, 'get_chat_member_by_index should fail before initialize'
+	}
+	if _ := send_clan_chat_message(0, 'hello') {
+		assert false, 'send_clan_chat_message should fail before initialize'
+	}
+	if _ := get_clan_chat_message(0, 0) {
+		assert false, 'get_clan_chat_message should fail before initialize'
+	}
+	if _ := is_clan_chat_admin(0, 0) {
+		assert false, 'is_clan_chat_admin should fail before initialize'
+	}
+	if _ := is_clan_chat_window_open_in_steam(0) {
+		assert false, 'is_clan_chat_window_open_in_steam should fail before initialize'
+	}
+	if _ := open_clan_chat_window_in_steam(0) {
+		assert false, 'open_clan_chat_window_in_steam should fail before initialize'
+	}
+	if _ := close_clan_chat_window_in_steam(0) {
+		assert false, 'close_clan_chat_window_in_steam should fail before initialize'
+	}
+	if _ := set_listen_for_friends_messages(false) {
+		assert false, 'set_listen_for_friends_messages should fail before initialize'
+	}
+	if _ := reply_to_friend_message(0, 'hello') {
+		assert false, 'reply_to_friend_message should fail before initialize'
+	}
+	if _ := get_friend_message(0, 0) {
+		assert false, 'get_friend_message should fail before initialize'
+	}
+	if _ := get_follower_count(0) {
+		assert false, 'get_follower_count should fail before initialize'
+	}
+	if _ := is_following(0) {
+		assert false, 'is_following should fail before initialize'
+	}
+	if _ := enumerate_following_list(0) {
+		assert false, 'enumerate_following_list should fail before initialize'
+	}
+	if _ := is_clan_public(0) {
+		assert false, 'is_clan_public should fail before initialize'
+	}
+	if _ := is_clan_official_game_group(0) {
+		assert false, 'is_clan_official_game_group should fail before initialize'
+	}
+	if _ := get_num_chats_with_unread_priority_messages() {
+		assert false, 'get_num_chats_with_unread_priority_messages should fail before initialize'
+	}
+	if _ := register_protocol_in_overlay_browser('steamworks') {
+		assert false, 'register_protocol_in_overlay_browser should fail before initialize'
+	}
+	if _ := request_equipped_profile_items(0) {
+		assert false, 'request_equipped_profile_items should fail before initialize'
+	}
+	if _ := has_equipped_profile_item(0, profile_item_avatar_frame) {
+		assert false, 'has_equipped_profile_item should fail before initialize'
+	}
+	if _ := get_profile_item_property_string(0, profile_item_avatar_frame, profile_item_image_small) {
+		assert false, 'get_profile_item_property_string should fail before initialize'
+	}
+	if _ := get_profile_item_property_uint(0, profile_item_avatar_frame, profile_item_app_id) {
+		assert false, 'get_profile_item_property_uint should fail before initialize'
+	}
 	if _ := get_image_size(0) {
 		assert false, 'get_image_size should fail before initialize'
 	}

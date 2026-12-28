@@ -102,6 +102,60 @@ fn test_user_api_requires_initialize() {
 	if _ := request_user_information(0, true) {
 		assert false, 'request_user_information should fail before initialize'
 	}
+	if _ := activate_game_overlay('Friends') {
+		assert false, 'activate_game_overlay should fail before initialize'
+	}
+	if _ := activate_game_overlay_to_user('steamid', 0) {
+		assert false, 'activate_game_overlay_to_user should fail before initialize'
+	}
+	if _ := activate_game_overlay_to_web_page('https://store.steampowered.com', overlay_webpage_default) {
+		assert false, 'activate_game_overlay_to_web_page should fail before initialize'
+	}
+	if _ := activate_game_overlay_to_store(480, overlay_store_none) {
+		assert false, 'activate_game_overlay_to_store should fail before initialize'
+	}
+	if _ := activate_game_overlay_invite_dialog(0) {
+		assert false, 'activate_game_overlay_invite_dialog should fail before initialize'
+	}
+	if _ := activate_game_overlay_remote_play_together_invite_dialog(0) {
+		assert false, 'activate_game_overlay_remote_play_together_invite_dialog should fail before initialize'
+	}
+	if _ := activate_game_overlay_invite_dialog_connect_string('+connect') {
+		assert false, 'activate_game_overlay_invite_dialog_connect_string should fail before initialize'
+	}
+	if _ := get_small_friend_avatar(0) {
+		assert false, 'get_small_friend_avatar should fail before initialize'
+	}
+	if _ := get_medium_friend_avatar(0) {
+		assert false, 'get_medium_friend_avatar should fail before initialize'
+	}
+	if _ := get_large_friend_avatar(0) {
+		assert false, 'get_large_friend_avatar should fail before initialize'
+	}
+	if _ := set_rich_presence('status', 'testing') {
+		assert false, 'set_rich_presence should fail before initialize'
+	}
+	if _ := clear_rich_presence() {
+		assert false, 'clear_rich_presence should fail before initialize'
+	}
+	if _ := get_friend_rich_presence(0, 'status') {
+		assert false, 'get_friend_rich_presence should fail before initialize'
+	}
+	if _ := get_friend_rich_presence_key_count(0) {
+		assert false, 'get_friend_rich_presence_key_count should fail before initialize'
+	}
+	if _ := get_friend_rich_presence_key_by_index(0, 0) {
+		assert false, 'get_friend_rich_presence_key_by_index should fail before initialize'
+	}
+	if _ := request_friend_rich_presence(0) {
+		assert false, 'request_friend_rich_presence should fail before initialize'
+	}
+	if _ := get_image_size(0) {
+		assert false, 'get_image_size should fail before initialize'
+	}
+	if _ := get_image_rgba(0) {
+		assert false, 'get_image_rgba should fail before initialize'
+	}
 	if _ := get_stat_int('NumWins') {
 		assert false, 'get_stat_int should fail before initialize'
 	}
@@ -116,6 +170,36 @@ fn test_user_api_requires_initialize() {
 	}
 	if _ := store_stats() {
 		assert false, 'store_stats should fail before initialize'
+	}
+	if _ := find_or_create_leaderboard('Feet Traveled', leaderboard_sort_descending, leaderboard_display_numeric) {
+		assert false, 'find_or_create_leaderboard should fail before initialize'
+	}
+	if _ := find_leaderboard('Feet Traveled') {
+		assert false, 'find_leaderboard should fail before initialize'
+	}
+	if _ := get_leaderboard_name(0) {
+		assert false, 'get_leaderboard_name should fail before initialize'
+	}
+	if _ := get_leaderboard_entry_count(0) {
+		assert false, 'get_leaderboard_entry_count should fail before initialize'
+	}
+	if _ := get_leaderboard_sort_method(0) {
+		assert false, 'get_leaderboard_sort_method should fail before initialize'
+	}
+	if _ := get_leaderboard_display_type(0) {
+		assert false, 'get_leaderboard_display_type should fail before initialize'
+	}
+	if _ := download_leaderboard_entries(0, leaderboard_request_global, 1, 10) {
+		assert false, 'download_leaderboard_entries should fail before initialize'
+	}
+	if _ := download_leaderboard_entries_for_users(0, [u64(1)]) {
+		assert false, 'download_leaderboard_entries_for_users should fail before initialize'
+	}
+	if _ := get_downloaded_leaderboard_entry(0, 0) {
+		assert false, 'get_downloaded_leaderboard_entry should fail before initialize'
+	}
+	if _ := upload_leaderboard_score(0, leaderboard_upload_keep_best, 0, []i32{}) {
+		assert false, 'upload_leaderboard_score should fail before initialize'
 	}
 	if _ := get_achievement('ACH_WIN_ONE_GAME') {
 		assert false, 'get_achievement should fail before initialize'
@@ -354,6 +438,75 @@ fn test_lobby_created_parses_payload() {
 	}
 	assert parsed.result == i32(result)
 	assert parsed.lobby_id == lobby_id
+}
+
+fn test_leaderboard_find_result_parses_payload() {
+	mut data := []u8{len: 12}
+	leaderboard := u64(123456789)
+	unsafe {
+		*(&u64(data.data)) = leaderboard
+		data[8] = 1
+	}
+	callback := Callback{
+		id:   callback_leaderboard_find_result
+		data: data
+	}
+	parsed := callback.leaderboard_find_result() or {
+		assert false, 'leaderboard_find_result should parse a 12-byte payload'
+		return
+	}
+	assert parsed.leaderboard == leaderboard
+	assert parsed.found
+}
+
+fn test_game_overlay_activated_parses_payload() {
+	mut data := []u8{len: 12}
+	app_id := u32(480)
+	overlay_pid := u32(42)
+	unsafe {
+		data[0] = 1
+		data[1] = 1
+		*(&u32(u64(data.data) + 4)) = app_id
+		*(&u32(u64(data.data) + 8)) = overlay_pid
+	}
+	callback := Callback{
+		id:   callback_game_overlay_activated
+		data: data
+	}
+	parsed := callback.game_overlay_activated() or {
+		assert false, 'game_overlay_activated should parse a 12-byte payload'
+		return
+	}
+	assert parsed.active
+	assert parsed.user_initiated
+	assert parsed.app_id == app_id
+	assert parsed.overlay_pid == overlay_pid
+}
+
+fn test_avatar_image_loaded_parses_payload() {
+	mut data := []u8{len: 20}
+	steam_id := u64(76561198409417758)
+	image := i32(7)
+	width := i32(184)
+	height := i32(184)
+	unsafe {
+		*(&u64(data.data)) = steam_id
+		*(&i32(u64(data.data) + 8)) = image
+		*(&i32(u64(data.data) + 12)) = width
+		*(&i32(u64(data.data) + 16)) = height
+	}
+	callback := Callback{
+		id:   callback_avatar_image_loaded
+		data: data
+	}
+	parsed := callback.avatar_image_loaded() or {
+		assert false, 'avatar_image_loaded should parse a 20-byte payload'
+		return
+	}
+	assert parsed.steam_id == steam_id
+	assert parsed.image == image
+	assert parsed.width == width
+	assert parsed.height == height
 }
 
 fn test_initialize_without_steam_returns_error() {

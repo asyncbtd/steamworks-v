@@ -16,12 +16,21 @@ module steamworks
 
 import bridge
 
+// ImageSize is the pixel size of a Steam image handle.
+pub struct ImageSize {
+pub:
+	width  u32
+	height u32
+}
+
 type SteamAPISteamUtilsFn = fn () voidptr
 type SteamAPIISteamUtilsGetAppIDFn = fn (voidptr) u32
 type SteamAPIISteamUtilsIsOverlayEnabledFn = fn (voidptr) bool
 type SteamAPIISteamUtilsGetIPCountryFn = fn (voidptr) &char
 type SteamAPIISteamUtilsGetSteamUILanguageFn = fn (voidptr) &char
 type SteamAPIISteamUtilsGetServerRealTimeFn = fn (voidptr) u32
+type SteamAPIISteamUtilsGetImageSizeFn = fn (voidptr, i32, &u32, &u32) bool
+type SteamAPIISteamUtilsGetImageRGBAFn = fn (voidptr, i32, &u8, i32) bool
 
 // get_app_id returns the Steam App ID of the current process.
 pub fn get_app_id() !u32 {
@@ -56,6 +65,37 @@ pub fn get_server_real_time() !u32 {
 	utils := steam_utils()!
 	func := SteamAPIISteamUtilsGetServerRealTimeFn(bridge.sym('SteamAPI_ISteamUtils_GetServerRealTime')!)
 	return func(utils)
+}
+
+// get_image_size returns the pixel size of a Steam image handle.
+pub fn get_image_size(image i32) !ImageSize {
+	utils := steam_utils()!
+	mut width := u32(0)
+	mut height := u32(0)
+	func := SteamAPIISteamUtilsGetImageSizeFn(bridge.sym('SteamAPI_ISteamUtils_GetImageSize')!)
+	if !func(utils, image, &width, &height) {
+		return error('Steam image ${image} size is unavailable')
+	}
+	return ImageSize{
+		width:  width
+		height: height
+	}
+}
+
+// get_image_rgba returns the RGBA pixels of a Steam image handle.
+pub fn get_image_rgba(image i32) ![]u8 {
+	size := get_image_size(image)!
+	bytes := int(size.width * size.height * 4)
+	if bytes <= 0 {
+		return error('Steam image ${image} is empty')
+	}
+	utils := steam_utils()!
+	mut data := []u8{len: bytes}
+	func := SteamAPIISteamUtilsGetImageRGBAFn(bridge.sym('SteamAPI_ISteamUtils_GetImageRGBA')!)
+	if !func(utils, image, data.data, bytes) {
+		return error('Steam image ${image} pixels are unavailable')
+	}
+	return data
 }
 
 fn steam_utils() !voidptr {

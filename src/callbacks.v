@@ -42,6 +42,16 @@ pub const callback_lobby_chat_msg = 507
 pub const callback_lobby_match_list = 510
 // callback_lobby_created is issued when a create lobby request completes.
 pub const callback_lobby_created = 513
+// callback_leaderboard_find_result is issued when a leaderboard find request completes.
+pub const callback_leaderboard_find_result = 1104
+// callback_leaderboard_scores_downloaded is issued when leaderboard rows are ready.
+pub const callback_leaderboard_scores_downloaded = 1105
+// callback_leaderboard_score_uploaded is issued when a leaderboard score upload completes.
+pub const callback_leaderboard_score_uploaded = 1106
+// callback_game_overlay_activated is issued when the Steam overlay opens or closes.
+pub const callback_game_overlay_activated = 331
+// callback_avatar_image_loaded is issued when a requested avatar image is ready.
+pub const callback_avatar_image_loaded = 334
 
 // Callback is a Steamworks event delivered by run_callbacks.
 pub struct Callback {
@@ -120,6 +130,50 @@ pub:
 	steam_id   u64
 	entry_type u8
 	chat_id    u32
+}
+
+// LeaderboardFindResult is the typed payload of callback_leaderboard_find_result.
+pub struct LeaderboardFindResult {
+pub:
+	leaderboard u64
+	found       bool
+}
+
+// LeaderboardScoresDownloaded is the typed payload of callback_leaderboard_scores_downloaded.
+pub struct LeaderboardScoresDownloaded {
+pub:
+	leaderboard u64
+	entries     u64
+	count       i32
+}
+
+// LeaderboardScoreUploaded is the typed payload of callback_leaderboard_score_uploaded.
+pub struct LeaderboardScoreUploaded {
+pub:
+	success       bool
+	leaderboard   u64
+	score         i32
+	score_changed bool
+	rank_new      i32
+	rank_previous i32
+}
+
+// GameOverlayActivated is the typed payload of callback_game_overlay_activated.
+pub struct GameOverlayActivated {
+pub:
+	active         bool
+	user_initiated bool
+	app_id         u32
+	overlay_pid    u32
+}
+
+// AvatarImageLoaded is the typed payload of callback_avatar_image_loaded.
+pub struct AvatarImageLoaded {
+pub:
+	steam_id u64
+	image    i32
+	width    i32
+	height   i32
 }
 
 @[packed]
@@ -305,6 +359,70 @@ pub fn (callback Callback) lobby_chat_msg() ?LobbyChatMsg {
 	}
 }
 
+// leaderboard_find_result parses a LeaderboardFindResult_t payload.
+pub fn (callback Callback) leaderboard_find_result() ?LeaderboardFindResult {
+	if callback.id != callback_leaderboard_find_result || callback.data.len < 12 {
+		return none
+	}
+	return LeaderboardFindResult{
+		leaderboard: callback_u64(callback.data, 0)
+		found:       callback.data[8] != 0
+	}
+}
+
+// leaderboard_scores_downloaded parses a LeaderboardScoresDownloaded_t payload.
+pub fn (callback Callback) leaderboard_scores_downloaded() ?LeaderboardScoresDownloaded {
+	if callback.id != callback_leaderboard_scores_downloaded || callback.data.len < 20 {
+		return none
+	}
+	return LeaderboardScoresDownloaded{
+		leaderboard: callback_u64(callback.data, 0)
+		entries:     callback_u64(callback.data, 8)
+		count:       callback_i32(callback.data, 16)
+	}
+}
+
+// leaderboard_score_uploaded parses a LeaderboardScoreUploaded_t payload.
+pub fn (callback Callback) leaderboard_score_uploaded() ?LeaderboardScoreUploaded {
+	if callback.id != callback_leaderboard_score_uploaded || callback.data.len < 28 {
+		return none
+	}
+	return LeaderboardScoreUploaded{
+		success:       callback.data[0] != 0
+		leaderboard:   callback_u64(callback.data, 4)
+		score:         callback_i32(callback.data, 12)
+		score_changed: callback.data[16] != 0
+		rank_new:      callback_i32(callback.data, 20)
+		rank_previous: callback_i32(callback.data, 24)
+	}
+}
+
+// game_overlay_activated parses a GameOverlayActivated_t payload.
+pub fn (callback Callback) game_overlay_activated() ?GameOverlayActivated {
+	if callback.id != callback_game_overlay_activated || callback.data.len < 12 {
+		return none
+	}
+	return GameOverlayActivated{
+		active:         callback.data[0] != 0
+		user_initiated: callback.data[1] != 0
+		app_id:         callback_u32(callback.data, 4)
+		overlay_pid:    callback_u32(callback.data, 8)
+	}
+}
+
+// avatar_image_loaded parses an AvatarImageLoaded_t payload.
+pub fn (callback Callback) avatar_image_loaded() ?AvatarImageLoaded {
+	if callback.id != callback_avatar_image_loaded || callback.data.len < 20 {
+		return none
+	}
+	return AvatarImageLoaded{
+		steam_id: callback_u64(callback.data, 0)
+		image:    callback_i32(callback.data, 8)
+		width:    callback_i32(callback.data, 12)
+		height:   callback_i32(callback.data, 16)
+	}
+}
+
 fn start_manual_dispatch() ! {
 	func := SteamAPIManualDispatchInitFn(bridge.sym('SteamAPI_ManualDispatch_Init')!)
 	func()
@@ -396,6 +514,10 @@ fn copy_bytes(param voidptr, size int) []u8 {
 
 fn callback_u32(data []u8, offset int) u32 {
 	return unsafe { *(&u32(u64(data.data) + u64(offset))) }
+}
+
+fn callback_i32(data []u8, offset int) i32 {
+	return unsafe { *(&i32(u64(data.data) + u64(offset))) }
 }
 
 fn callback_u64(data []u8, offset int) u64 {

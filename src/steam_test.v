@@ -60,6 +60,84 @@ fn test_user_api_requires_initialize() {
 	if _ := get_dlc_count() {
 		assert false, 'get_dlc_count should fail before initialize'
 	}
+	if _ := is_low_violence() {
+		assert false, 'is_low_violence should fail before initialize'
+	}
+	if _ := is_vac_banned() {
+		assert false, 'is_vac_banned should fail before initialize'
+	}
+	if _ := get_earliest_purchase_unix_time(480) {
+		assert false, 'get_earliest_purchase_unix_time should fail before initialize'
+	}
+	if _ := is_subscribed_from_free_weekend() {
+		assert false, 'is_subscribed_from_free_weekend should fail before initialize'
+	}
+	if _ := get_dlc_data(0) {
+		assert false, 'get_dlc_data should fail before initialize'
+	}
+	if _ := install_dlc(481) {
+		assert false, 'install_dlc should fail before initialize'
+	}
+	if _ := uninstall_dlc(481) {
+		assert false, 'uninstall_dlc should fail before initialize'
+	}
+	if _ := request_app_proof_of_purchase_key(480) {
+		assert false, 'request_app_proof_of_purchase_key should fail before initialize'
+	}
+	if _ := get_current_beta_name() {
+		assert false, 'get_current_beta_name should fail before initialize'
+	}
+	if _ := mark_content_corrupt(true) {
+		assert false, 'mark_content_corrupt should fail before initialize'
+	}
+	if _ := get_installed_depots(480) {
+		assert false, 'get_installed_depots should fail before initialize'
+	}
+	if _ := get_app_install_dir(480) {
+		assert false, 'get_app_install_dir should fail before initialize'
+	}
+	if _ := is_app_installed(480) {
+		assert false, 'is_app_installed should fail before initialize'
+	}
+	if _ := get_launch_query_param('param1') {
+		assert false, 'get_launch_query_param should fail before initialize'
+	}
+	if _ := get_dlc_download_progress(481) {
+		assert false, 'get_dlc_download_progress should fail before initialize'
+	}
+	if _ := get_app_build_id() {
+		assert false, 'get_app_build_id should fail before initialize'
+	}
+	if _ := get_file_details('steam_appid.txt') {
+		assert false, 'get_file_details should fail before initialize'
+	}
+	if _ := get_launch_command_line() {
+		assert false, 'get_launch_command_line should fail before initialize'
+	}
+	if _ := is_subscribed_from_family_sharing() {
+		assert false, 'is_subscribed_from_family_sharing should fail before initialize'
+	}
+	if _ := get_timed_trial() {
+		assert false, 'get_timed_trial should fail before initialize'
+	}
+	if _ := set_dlc_context(0) {
+		assert false, 'set_dlc_context should fail before initialize'
+	}
+	if _ := get_beta_count() {
+		assert false, 'get_beta_count should fail before initialize'
+	}
+	if _ := get_beta_info(0) {
+		assert false, 'get_beta_info should fail before initialize'
+	}
+	if _ := set_active_beta('public') {
+		assert false, 'set_active_beta should fail before initialize'
+	}
+	if _ := set_game_performance_setting(game_performance_not_set) {
+		assert false, 'set_game_performance_setting should fail before initialize'
+	}
+	if _ := set_game_render_resolution(640, 480) {
+		assert false, 'set_game_render_resolution should fail before initialize'
+	}
 	if _ := write_screenshot([]u8{}, 1, 1) {
 		assert false, 'write_screenshot should fail before initialize'
 	}
@@ -1774,6 +1852,39 @@ fn test_user_api_requires_initialize() {
 	if _ := store_stats() {
 		assert false, 'store_stats should fail before initialize'
 	}
+	if _ := update_avg_rate_stat('FeetTraveled', 0, 1) {
+		assert false, 'update_avg_rate_stat should fail before initialize'
+	}
+	if _ := request_user_stats(0) {
+		assert false, 'request_user_stats should fail before initialize'
+	}
+	if _ := get_user_stat_int(0, 'NumWins') {
+		assert false, 'get_user_stat_int should fail before initialize'
+	}
+	if _ := get_user_stat_float(0, 'FeetTraveled') {
+		assert false, 'get_user_stat_float should fail before initialize'
+	}
+	if _ := reset_all_stats(false) {
+		assert false, 'reset_all_stats should fail before initialize'
+	}
+	if _ := get_number_of_current_players() {
+		assert false, 'get_number_of_current_players should fail before initialize'
+	}
+	if _ := request_global_stats(1) {
+		assert false, 'request_global_stats should fail before initialize'
+	}
+	if _ := get_global_stat_int('NumWins') {
+		assert false, 'get_global_stat_int should fail before initialize'
+	}
+	if _ := get_global_stat_float('FeetTraveled') {
+		assert false, 'get_global_stat_float should fail before initialize'
+	}
+	if _ := get_global_stat_history_int('NumWins', 1) {
+		assert false, 'get_global_stat_history_int should fail before initialize'
+	}
+	if _ := get_global_stat_history_float('FeetTraveled', 1) {
+		assert false, 'get_global_stat_history_float should fail before initialize'
+	}
 	if _ := find_or_create_leaderboard('Feet Traveled', leaderboard_sort_descending, leaderboard_display_numeric) {
 		assert false, 'find_or_create_leaderboard should fail before initialize'
 	}
@@ -1804,6 +1915,9 @@ fn test_user_api_requires_initialize() {
 	if _ := upload_leaderboard_score(0, leaderboard_upload_keep_best, 0, []i32{}) {
 		assert false, 'upload_leaderboard_score should fail before initialize'
 	}
+	if _ := attach_leaderboard_ugc(0, 0) {
+		assert false, 'attach_leaderboard_ugc should fail before initialize'
+	}
 	if _ := get_achievement('ACH_WIN_ONE_GAME') {
 		assert false, 'get_achievement should fail before initialize'
 	}
@@ -1827,6 +1941,33 @@ fn test_user_api_requires_initialize() {
 	}
 	if _ := get_achievement_name(0) {
 		assert false, 'get_achievement_name should fail before initialize'
+	}
+	if _ := get_achievement_icon('ACH_WIN_ONE_GAME') {
+		assert false, 'get_achievement_icon should fail before initialize'
+	}
+	if _ := get_user_achievement(0, 'ACH_WIN_ONE_GAME') {
+		assert false, 'get_user_achievement should fail before initialize'
+	}
+	if _ := get_user_achievement_unlock_time(0, 'ACH_WIN_ONE_GAME') {
+		assert false, 'get_user_achievement_unlock_time should fail before initialize'
+	}
+	if _ := request_global_achievement_percentages() {
+		assert false, 'request_global_achievement_percentages should fail before initialize'
+	}
+	if _ := get_most_achieved_achievement_info() {
+		assert false, 'get_most_achieved_achievement_info should fail before initialize'
+	}
+	if _ := get_next_most_achieved_achievement_info(0) {
+		assert false, 'get_next_most_achieved_achievement_info should fail before initialize'
+	}
+	if _ := get_achievement_achieved_percent('ACH_WIN_ONE_GAME') {
+		assert false, 'get_achievement_achieved_percent should fail before initialize'
+	}
+	if _ := get_achievement_progress_limits_int('ACH_WIN_ONE_GAME') {
+		assert false, 'get_achievement_progress_limits_int should fail before initialize'
+	}
+	if _ := get_achievement_progress_limits_float('ACH_WIN_ONE_GAME') {
+		assert false, 'get_achievement_progress_limits_float should fail before initialize'
 	}
 	if _ := write_cloud_file('save.dat', []u8{}) {
 		assert false, 'write_cloud_file should fail before initialize'
@@ -1881,6 +2022,57 @@ fn test_user_api_requires_initialize() {
 	}
 	if _ := end_cloud_write_batch() {
 		assert false, 'end_cloud_write_batch should fail before initialize'
+	}
+	if _ := write_cloud_file_async('save.dat', []u8{}) {
+		assert false, 'write_cloud_file_async should fail before initialize'
+	}
+	if _ := read_cloud_file_async('save.dat', 0, 1) {
+		assert false, 'read_cloud_file_async should fail before initialize'
+	}
+	if _ := complete_cloud_file_read_async(0, 1) {
+		assert false, 'complete_cloud_file_read_async should fail before initialize'
+	}
+	if _ := share_cloud_file('save.dat') {
+		assert false, 'share_cloud_file should fail before initialize'
+	}
+	if _ := open_cloud_file_write_stream('save.dat') {
+		assert false, 'open_cloud_file_write_stream should fail before initialize'
+	}
+	if _ := write_cloud_file_stream_chunk(0, []u8{}) {
+		assert false, 'write_cloud_file_stream_chunk should fail before initialize'
+	}
+	if _ := close_cloud_file_write_stream(0) {
+		assert false, 'close_cloud_file_write_stream should fail before initialize'
+	}
+	if _ := cancel_cloud_file_write_stream(0) {
+		assert false, 'cancel_cloud_file_write_stream should fail before initialize'
+	}
+	if _ := download_cloud_ugc(0, 0) {
+		assert false, 'download_cloud_ugc should fail before initialize'
+	}
+	if _ := get_cloud_ugc_download_progress(0) {
+		assert false, 'get_cloud_ugc_download_progress should fail before initialize'
+	}
+	if _ := get_cloud_ugc_details(0) {
+		assert false, 'get_cloud_ugc_details should fail before initialize'
+	}
+	if _ := read_cloud_ugc(0, 1, 0, cloud_ugc_read_close) {
+		assert false, 'read_cloud_ugc should fail before initialize'
+	}
+	if _ := get_cached_cloud_ugc_count() {
+		assert false, 'get_cached_cloud_ugc_count should fail before initialize'
+	}
+	if _ := get_cached_cloud_ugc_handle(0) {
+		assert false, 'get_cached_cloud_ugc_handle should fail before initialize'
+	}
+	if _ := download_cloud_ugc_to_location(0, '/tmp/ugc', 0) {
+		assert false, 'download_cloud_ugc_to_location should fail before initialize'
+	}
+	if _ := get_cloud_local_file_change_count() {
+		assert false, 'get_cloud_local_file_change_count should fail before initialize'
+	}
+	if _ := get_cloud_local_file_change(0) {
+		assert false, 'get_cloud_local_file_change should fail before initialize'
 	}
 	if _ := get_favorite_game_count() {
 		assert false, 'get_favorite_game_count should fail before initialize'

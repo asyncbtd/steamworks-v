@@ -58,6 +58,7 @@ type SteamAPIISteamUserStatsDownloadLeaderboardEntriesFn = fn (voidptr, u64, i32
 type SteamAPIISteamUserStatsDownloadLeaderboardEntriesForUsersFn = fn (voidptr, u64, &u64, i32) u64
 type SteamAPIISteamUserStatsGetDownloadedLeaderboardEntryFn = fn (voidptr, u64, i32, voidptr, &i32, i32) bool
 type SteamAPIISteamUserStatsUploadLeaderboardScoreFn = fn (voidptr, u64, i32, i32, &i32, i32) u64
+type SteamAPIISteamUserStatsAttachLeaderboardUGCFn = fn (voidptr, u64, u64) u64
 
 // find_or_create_leaderboard finds a leaderboard by name and creates it if needed.
 pub fn find_or_create_leaderboard(name string, sort_method i32, display_type i32) !u64 {
@@ -174,6 +175,17 @@ pub fn upload_leaderboard_score(leaderboard u64, method i32, score i32, details 
 	call := func(stats, leaderboard, method, score, details_ptr, i32(details.len))
 	if call == 0 {
 		return error('Steam leaderboard score could not be uploaded')
+	}
+	return call
+}
+
+// attach_leaderboard_ugc attaches shared user generated content to a leaderboard entry.
+pub fn attach_leaderboard_ugc(leaderboard u64, ugc u64) !u64 {
+	stats := steam_user_stats()!
+	func := SteamAPIISteamUserStatsAttachLeaderboardUGCFn(bridge.sym('SteamAPI_ISteamUserStats_AttachLeaderboardUGC')!)
+	call := func(stats, leaderboard, ugc)
+	if call == 0 {
+		return error('Steam leaderboard UGC could not be attached')
 	}
 	return call
 }

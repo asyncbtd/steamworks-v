@@ -30,6 +30,14 @@ pub const voice_result_buffer_too_small = 4
 pub const begin_auth_session_ok = 0
 // user_has_license means the authenticated user owns the app.
 pub const user_has_license = 0
+// duration_control_online_invalid is an unset duration-control online state.
+pub const duration_control_online_invalid = 0
+// duration_control_online_offline means the game is in offline play.
+pub const duration_control_online_offline = 1
+// duration_control_online_online means the game is in online play.
+pub const duration_control_online_online = 2
+// duration_control_online_high_pri means online play should not be interrupted.
+pub const duration_control_online_high_pri = 3
 
 // AuthTicket is a session ticket handle and its bytes.
 pub struct AuthTicket {
@@ -69,6 +77,16 @@ type SteamAPIISteamUserCancelAuthTicketFn = fn (voidptr, u32)
 type SteamAPIISteamUserUserHasLicenseForAppFn = fn (voidptr, u64, u32) i32
 type SteamAPIISteamUserRequestEncryptedAppTicketFn = fn (voidptr, voidptr, i32) u64
 type SteamAPIISteamUserGetEncryptedAppTicketFn = fn (voidptr, voidptr, i32, &u32) bool
+type SteamAPIISteamUserGetHSteamUserFn = fn (voidptr) i32
+type SteamAPIISteamUserTrackAppUsageEventFn = fn (voidptr, u64, i32, &char)
+type SteamAPIISteamUserAdvertiseGameFn = fn (voidptr, u64, u32, u16)
+type SteamAPIISteamUserGetGameBadgeLevelFn = fn (voidptr, i32, bool) i32
+type SteamAPIISteamUserRequestStoreAuthURLFn = fn (voidptr, &char) u64
+type SteamAPIISteamUserBIsPhoneIdentifyingFn = fn (voidptr) bool
+type SteamAPIISteamUserBIsPhoneRequiringVerificationFn = fn (voidptr) bool
+type SteamAPIISteamUserGetMarketEligibilityFn = fn (voidptr) u64
+type SteamAPIISteamUserGetDurationControlFn = fn (voidptr) u64
+type SteamAPIISteamUserBSetDurationControlOnlineStateFn = fn (voidptr, i32) bool
 
 // is_logged_on reports whether the Steam client has a live connection to Steam servers.
 pub fn is_logged_on() !bool {
@@ -279,4 +297,86 @@ pub fn get_voice_optimal_sample_rate() !u32 {
 	user := steam_user()!
 	func := SteamAPIISteamUserGetVoiceOptimalSampleRateFn(bridge.sym('SteamAPI_ISteamUser_GetVoiceOptimalSampleRate')!)
 	return func(user)
+}
+
+// get_hsteam_user returns the HSteamUser handle of the current Steam user.
+pub fn get_hsteam_user() !i32 {
+	user := steam_user()!
+	func := SteamAPIISteamUserGetHSteamUserFn(bridge.sym('SteamAPI_ISteamUser_GetHSteamUser')!)
+	return func(user)
+}
+
+// track_app_usage_event reports an app usage event to Steam.
+pub fn track_app_usage_event(game_id u64, event i32, extra_info string) ! {
+	user := steam_user()!
+	func := SteamAPIISteamUserTrackAppUsageEventFn(bridge.sym('SteamAPI_ISteamUser_TrackAppUsageEvent')!)
+	func(user, game_id, event, extra_info.str)
+}
+
+// advertise_game publishes the server the current user is playing on.
+pub fn advertise_game(server_steam_id u64, server_ip u32, server_port u16) ! {
+	user := steam_user()!
+	func := SteamAPIISteamUserAdvertiseGameFn(bridge.sym('SteamAPI_ISteamUser_AdvertiseGame')!)
+	func(user, server_steam_id, server_ip, server_port)
+}
+
+// get_game_badge_level returns the trading card badge level for a series.
+pub fn get_game_badge_level(series i32, foil bool) !i32 {
+	user := steam_user()!
+	func := SteamAPIISteamUserGetGameBadgeLevelFn(bridge.sym('SteamAPI_ISteamUser_GetGameBadgeLevel')!)
+	return func(user, series, foil)
+}
+
+// request_store_auth_url requests a store checkout URL that authenticates the user.
+pub fn request_store_auth_url(redirect_url string) !u64 {
+	user := steam_user()!
+	func := SteamAPIISteamUserRequestStoreAuthURLFn(bridge.sym('SteamAPI_ISteamUser_RequestStoreAuthURL')!)
+	call := func(user, redirect_url.str)
+	if call == 0 {
+		return error('Steam store auth URL could not be requested')
+	}
+	return call
+}
+
+// is_phone_identifying reports whether the current user has an identifying phone number.
+pub fn is_phone_identifying() !bool {
+	user := steam_user()!
+	func := SteamAPIISteamUserBIsPhoneIdentifyingFn(bridge.sym('SteamAPI_ISteamUser_BIsPhoneIdentifying')!)
+	return func(user)
+}
+
+// is_phone_requiring_verification reports whether the current user must verify a phone number.
+pub fn is_phone_requiring_verification() !bool {
+	user := steam_user()!
+	func := SteamAPIISteamUserBIsPhoneRequiringVerificationFn(bridge.sym('SteamAPI_ISteamUser_BIsPhoneRequiringVerification')!)
+	return func(user)
+}
+
+// get_market_eligibility requests Community Market eligibility for the current user.
+pub fn get_market_eligibility() !u64 {
+	user := steam_user()!
+	func := SteamAPIISteamUserGetMarketEligibilityFn(bridge.sym('SteamAPI_ISteamUser_GetMarketEligibility')!)
+	call := func(user)
+	if call == 0 {
+		return error('Steam market eligibility could not be requested')
+	}
+	return call
+}
+
+// get_duration_control requests anti-indulgence duration control for the current user.
+pub fn get_duration_control() !u64 {
+	user := steam_user()!
+	func := SteamAPIISteamUserGetDurationControlFn(bridge.sym('SteamAPI_ISteamUser_GetDurationControl')!)
+	call := func(user)
+	if call == 0 {
+		return error('Steam duration control could not be requested')
+	}
+	return call
+}
+
+// set_duration_control_online_state tells duration control whether the game is online.
+pub fn set_duration_control_online_state(state i32) !bool {
+	user := steam_user()!
+	func := SteamAPIISteamUserBSetDurationControlOnlineStateFn(bridge.sym('SteamAPI_ISteamUser_BSetDurationControlOnlineState')!)
+	return func(user, state)
 }

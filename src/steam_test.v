@@ -222,6 +222,36 @@ fn test_user_api_requires_initialize() {
 	if _ := get_voice_optimal_sample_rate() {
 		assert false, 'get_voice_optimal_sample_rate should fail before initialize'
 	}
+	if _ := get_hsteam_user() {
+		assert false, 'get_hsteam_user should fail before initialize'
+	}
+	if _ := track_app_usage_event(480, 0, '') {
+		assert false, 'track_app_usage_event should fail before initialize'
+	}
+	if _ := advertise_game(0, 0, 0) {
+		assert false, 'advertise_game should fail before initialize'
+	}
+	if _ := get_game_badge_level(1, false) {
+		assert false, 'get_game_badge_level should fail before initialize'
+	}
+	if _ := request_store_auth_url('https://store.steampowered.com') {
+		assert false, 'request_store_auth_url should fail before initialize'
+	}
+	if _ := is_phone_identifying() {
+		assert false, 'is_phone_identifying should fail before initialize'
+	}
+	if _ := is_phone_requiring_verification() {
+		assert false, 'is_phone_requiring_verification should fail before initialize'
+	}
+	if _ := get_market_eligibility() {
+		assert false, 'get_market_eligibility should fail before initialize'
+	}
+	if _ := get_duration_control() {
+		assert false, 'get_duration_control should fail before initialize'
+	}
+	if _ := set_duration_control_online_state(duration_control_online_online) {
+		assert false, 'set_duration_control_online_state should fail before initialize'
+	}
 	if _ := get_persona_state() {
 		assert false, 'get_persona_state should fail before initialize'
 	}

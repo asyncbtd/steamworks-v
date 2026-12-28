@@ -18,6 +18,7 @@ import dl
 import os
 
 #flag @DIR/native_handle.c
+#flag @DIR/callback_msg.c
 
 fn C.steam_native_set_handle(voidptr)
 fn C.steam_native_handle() voidptr

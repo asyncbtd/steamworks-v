@@ -22,7 +22,6 @@ const steam_api_init_ok = i32(0)
 type SteamAPIInitFlatFn = fn (&char) i32
 type SteamAPIShutdownFn = fn ()
 type SteamAPIIsSteamRunningFn = fn () bool
-type SteamAPIRunCallbacksFn = fn ()
 type SteamAPISteamUserFn = fn () voidptr
 type SteamAPISteamFriendsFn = fn () voidptr
 type SteamAPIISteamUserGetSteamIDFn = fn (voidptr) u64
@@ -34,6 +33,7 @@ pub fn initialize() ! {
 	func := SteamAPIInitFlatFn(bridge.sym('SteamAPI_InitFlat')!)
 	result := func(&err_msg[0])
 	if result == steam_api_init_ok {
+		start_manual_dispatch()!
 		return
 	}
 	msg := unsafe { cstring_to_vstring(&err_msg[0]) }
@@ -48,6 +48,7 @@ pub fn shutdown() {
 	if !is_ready() {
 		return
 	}
+	stop_manual_dispatch()
 	func := SteamAPIShutdownFn(bridge.sym('SteamAPI_Shutdown') or { return })
 	func()
 }
@@ -77,8 +78,7 @@ pub fn run_callbacks() {
 	if !is_ready() {
 		return
 	}
-	func := SteamAPIRunCallbacksFn(bridge.sym('SteamAPI_RunCallbacks') or { return })
-	func()
+	dispatch_callbacks()
 }
 
 fn is_ready() bool {

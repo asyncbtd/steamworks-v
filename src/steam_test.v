@@ -60,7 +60,52 @@ fn test_user_api_requires_initialize() {
 	if _ := get_dlc_count() {
 		assert false, 'get_dlc_count should fail before initialize'
 	}
+	if _ := is_logged_on() {
+		assert false, 'is_logged_on should fail before initialize'
+	}
+	if _ := get_player_steam_level() {
+		assert false, 'get_player_steam_level should fail before initialize'
+	}
+	if _ := is_behind_nat() {
+		assert false, 'is_behind_nat should fail before initialize'
+	}
+	if _ := is_phone_verified() {
+		assert false, 'is_phone_verified should fail before initialize'
+	}
+	if _ := is_two_factor_enabled() {
+		assert false, 'is_two_factor_enabled should fail before initialize'
+	}
+	if _ := get_user_data_folder() {
+		assert false, 'get_user_data_folder should fail before initialize'
+	}
+	if _ := get_persona_state() {
+		assert false, 'get_persona_state should fail before initialize'
+	}
+	if _ := get_friend_count(friend_flag_immediate) {
+		assert false, 'get_friend_count should fail before initialize'
+	}
+	if _ := get_friend_by_index(0, friend_flag_immediate) {
+		assert false, 'get_friend_by_index should fail before initialize'
+	}
+	if _ := get_friend_persona_name(0) {
+		assert false, 'get_friend_persona_name should fail before initialize'
+	}
+	if _ := get_friend_persona_state(0) {
+		assert false, 'get_friend_persona_state should fail before initialize'
+	}
+	if _ := get_friend_steam_level(0) {
+		assert false, 'get_friend_steam_level should fail before initialize'
+	}
+	if _ := has_friend(0, friend_flag_immediate) {
+		assert false, 'has_friend should fail before initialize'
+	}
+	if _ := request_user_information(0, true) {
+		assert false, 'request_user_information should fail before initialize'
+	}
 	run_callbacks()
+	if _ := next_callback() {
+		assert false, 'next_callback should be empty before initialize'
+	}
 	shutdown()
 }
 

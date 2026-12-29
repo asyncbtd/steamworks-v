@@ -22,6 +22,7 @@ const steam_api_init_ok = i32(0)
 type SteamAPIInitFlatFn = fn (&char) i32
 type SteamAPIShutdownFn = fn ()
 type SteamAPIIsSteamRunningFn = fn () bool
+type SteamAPIRestartAppIfNecessaryFn = fn (u32) bool
 type SteamAPISteamUserFn = fn () voidptr
 type SteamAPISteamFriendsFn = fn () voidptr
 type SteamAPIISteamUserGetSteamIDFn = fn (voidptr) u64
@@ -50,6 +51,7 @@ pub fn shutdown() {
 	}
 	stop_manual_dispatch()
 	clear_warning_message_hook()
+	clear_matchmaking_servers()
 	func := SteamAPIShutdownFn(bridge.sym('SteamAPI_Shutdown') or { return })
 	func()
 }
@@ -58,6 +60,14 @@ pub fn shutdown() {
 pub fn is_running() bool {
 	func := SteamAPIIsSteamRunningFn(bridge.sym('SteamAPI_IsSteamRunning') or { return false })
 	return func()
+}
+
+// restart_app_if_necessary reports whether the process should exit so Steam can relaunch it.
+pub fn restart_app_if_necessary(app_id u32) bool {
+	func := SteamAPIRestartAppIfNecessaryFn(bridge.sym('SteamAPI_RestartAppIfNecessary') or {
+		return false
+	})
+	return func(app_id)
 }
 
 // get_user_id returns the Steam ID of the logged-in user.

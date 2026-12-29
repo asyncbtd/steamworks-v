@@ -49,4 +49,72 @@ void steam_input_action_event_queue_clear(void);
 void steam_input_action_event_hook(void *event);
 int steam_input_action_event_queue_pop(uint64_t *controller, int32_t *event_type, uint64_t *action, int32_t *analog_mode, float *analog_x, float *analog_y, uint8_t *digital_state, uint8_t *active);
 
+#pragma pack(push, 1)
+typedef struct {
+	uint32_t ip;
+	uint16_t conn_port;
+	uint16_t query_port;
+	int32_t ping;
+	uint8_t had_successful_response;
+	uint8_t do_not_refresh;
+	char game_dir[32];
+	char map_name[32];
+	char game_description[64];
+	uint32_t app_id;
+	int32_t players;
+	int32_t max_players;
+	int32_t bot_players;
+	uint8_t password;
+	uint8_t secure;
+	uint32_t last_played;
+	int32_t server_version;
+	char name[64];
+	char tags[128];
+	uint64_t steam_id;
+	int32_t current_friends;
+	int32_t total_friends;
+} steam_game_server_item;
+#pragma pack(pop)
+
+int steam_game_server_item_parse(const void *item, steam_game_server_item *out);
+
+void *steam_matchmaking_filters_new(int count);
+void steam_matchmaking_filters_set(void *filters, int index, const char *key, const char *value);
+void **steam_matchmaking_filters_ptrs(void *filters);
+void steam_matchmaking_filters_free(void *filters);
+
+void *steam_server_list_response_create(void);
+void steam_server_list_response_bind(void *response, void *request);
+void steam_server_list_response_drop(void *response);
+void steam_server_list_response_release_request(void *request);
+void *steam_server_list_take_live(void);
+int steam_server_list_queue_pop(void **request, int32_t *kind, int32_t *server, int32_t *response);
+
+void *steam_server_ping_response_create(void);
+void steam_server_ping_response_bind(void *response, int32_t query);
+void steam_server_ping_response_drop(void *response);
+void steam_server_query_response_release_query(int32_t query);
+int32_t steam_server_query_take_live(void);
+int steam_server_ping_queue_pop(int32_t *query, int32_t *kind, steam_game_server_item *server);
+
+void *steam_server_players_response_create(void);
+void steam_server_players_response_bind(void *response, int32_t query);
+void steam_server_players_response_drop(void *response);
+int steam_server_players_queue_pop(int32_t *query, int32_t *kind, char **name, int32_t *score, float *time_played);
+void steam_server_players_queue_release(char *name);
+
+void *steam_server_rules_response_create(void);
+void steam_server_rules_response_bind(void *response, int32_t query);
+void steam_server_rules_response_drop(void *response);
+int steam_server_rules_queue_pop(int32_t *query, int32_t *kind, char **rule, char **value);
+void steam_server_rules_queue_release(char *rule, char *value);
+
+void *steam_server_friends_response_create(void);
+void steam_server_friends_response_bind(void *response, int32_t query);
+void steam_server_friends_response_drop(void *response);
+int steam_server_friends_queue_pop(int32_t *query, int32_t *kind, uint64_t *steam_id, char **name, uint8_t *connected);
+void steam_server_friends_queue_release(char *name);
+
+void steam_matchmaking_servers_reset(void);
+
 #endif

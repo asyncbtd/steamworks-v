@@ -2188,6 +2188,60 @@ fn test_user_api_requires_initialize() {
 	if _ := set_linked_lobby(0, 0) {
 		assert false, 'set_linked_lobby should fail before initialize'
 	}
+	if _ := request_internet_server_list(480, []ServerListFilter{}) {
+		assert false, 'request_internet_server_list should fail before initialize'
+	}
+	if _ := request_lan_server_list(480) {
+		assert false, 'request_lan_server_list should fail before initialize'
+	}
+	if _ := request_friends_server_list(480, []ServerListFilter{}) {
+		assert false, 'request_friends_server_list should fail before initialize'
+	}
+	if _ := request_favorites_server_list(480, []ServerListFilter{}) {
+		assert false, 'request_favorites_server_list should fail before initialize'
+	}
+	if _ := request_history_server_list(480, []ServerListFilter{}) {
+		assert false, 'request_history_server_list should fail before initialize'
+	}
+	if _ := request_spectator_server_list(480, []ServerListFilter{}) {
+		assert false, 'request_spectator_server_list should fail before initialize'
+	}
+	if _ := release_server_list_request(0) {
+		assert false, 'release_server_list_request should fail before initialize'
+	}
+	if _ := get_server_details(0, 0) {
+		assert false, 'get_server_details should fail before initialize'
+	}
+	if _ := cancel_server_list_query(0) {
+		assert false, 'cancel_server_list_query should fail before initialize'
+	}
+	if _ := refresh_server_list_query(0) {
+		assert false, 'refresh_server_list_query should fail before initialize'
+	}
+	if _ := is_server_list_refreshing(0) {
+		assert false, 'is_server_list_refreshing should fail before initialize'
+	}
+	if _ := get_server_list_count(0) {
+		assert false, 'get_server_list_count should fail before initialize'
+	}
+	if _ := refresh_server_list_server(0, 0) {
+		assert false, 'refresh_server_list_server should fail before initialize'
+	}
+	if _ := ping_server(0, 0) {
+		assert false, 'ping_server should fail before initialize'
+	}
+	if _ := request_server_player_details(0, 0) {
+		assert false, 'request_server_player_details should fail before initialize'
+	}
+	if _ := request_server_rules(0, 0) {
+		assert false, 'request_server_rules should fail before initialize'
+	}
+	if _ := request_server_friends(0, 0) {
+		assert false, 'request_server_friends should fail before initialize'
+	}
+	if _ := cancel_server_query(server_query_invalid) {
+		assert false, 'cancel_server_query should fail before initialize'
+	}
 	run_callbacks()
 	if _ := next_callback() {
 		assert false, 'next_callback should be empty before initialize'

@@ -23,6 +23,7 @@ import os
 #flag @DIR/input_data.c
 #flag @DIR/hooks.c
 #flag @DIR/matchmaking_servers.c
+#flag @DIR/game_server.c
 
 fn C.steam_native_set_handle(voidptr)
 fn C.steam_native_handle() voidptr

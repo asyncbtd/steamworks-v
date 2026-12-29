@@ -24,7 +24,6 @@ pub:
 	realtime_status NetworkingRealTimeStatus
 }
 
-type SteamAPISteamNetworkingMessagesFn = fn () voidptr
 type SteamAPIISteamNetworkingMessagesSendMessageToUserFn = fn (voidptr, voidptr, voidptr, u32, i32, i32) i32
 type SteamAPIISteamNetworkingMessagesReceiveMessagesOnChannelFn = fn (voidptr, i32, voidptr, i32) i32
 type SteamAPIISteamNetworkingMessagesAcceptSessionWithUserFn = fn (voidptr, voidptr) bool
@@ -99,10 +98,6 @@ pub fn get_session_connection_info(identity NetworkingIdentity) !NetworkingSessi
 }
 
 fn steam_networking_messages() !voidptr {
-	func := SteamAPISteamNetworkingMessagesFn(bridge.sym('SteamAPI_SteamNetworkingMessages_SteamAPI_v002')!)
-	messages := func()
-	if isnil(messages) {
-		return error('Steam is not initialized')
-	}
-	return messages
+	return steam_interface_with_fallback('SteamAPI_SteamNetworkingMessages_SteamAPI_v002',
+		'SteamAPI_SteamGameServerNetworkingMessages_SteamAPI_v002')
 }

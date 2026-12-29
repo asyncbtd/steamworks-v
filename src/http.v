@@ -37,7 +37,6 @@ pub const http_method_patch = 7
 // http_status_ok is HTTP 200 OK.
 pub const http_status_ok = 200
 
-type SteamAPISteamHTTPFn = fn () voidptr
 type SteamAPIISteamHTTPCreateHTTPRequestFn = fn (voidptr, i32, &char) u32
 type SteamAPIISteamHTTPSetHTTPRequestContextValueFn = fn (voidptr, u32, u64) bool
 type SteamAPIISteamHTTPSetHTTPRequestNetworkActivityTimeoutFn = fn (voidptr, u32, u32) bool
@@ -295,10 +294,5 @@ pub fn get_http_request_was_timed_out(request u32) !bool {
 }
 
 fn steam_http() !voidptr {
-	func := SteamAPISteamHTTPFn(bridge.sym('SteamAPI_SteamHTTP_v003')!)
-	http := func()
-	if isnil(http) {
-		return error('Steam is not initialized')
-	}
-	return http
+	return steam_interface_with_fallback('SteamAPI_SteamHTTP_v003', 'SteamAPI_SteamGameServerHTTP_v003')
 }

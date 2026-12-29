@@ -332,7 +332,6 @@ const ugc_key_len = 256
 const ugc_branch_len = 256
 const ugc_content_descriptor_max = 32
 
-type SteamAPISteamUGCFn = fn () voidptr
 type SteamAPIISteamUGCCreateQueryUserUGCRequestFn = fn (voidptr, u32, i32, i32, i32, u32, u32, u32) u64
 type SteamAPIISteamUGCCreateQueryAllUGCRequestPageFn = fn (voidptr, i32, i32, u32, u32, u32) u64
 type SteamAPIISteamUGCCreateQueryAllUGCRequestCursorFn = fn (voidptr, i32, i32, u32, u32, &char) u64
@@ -1161,12 +1160,7 @@ pub fn get_downloaded_ugc_items() ![]u64 {
 }
 
 fn steam_ugc() !voidptr {
-	func := SteamAPISteamUGCFn(bridge.sym('SteamAPI_SteamUGC_v021')!)
-	ugc := func()
-	if isnil(ugc) {
-		return error('Steam is not initialized')
-	}
-	return ugc
+	return steam_interface_with_fallback('SteamAPI_SteamUGC_v021', 'SteamAPI_SteamGameServerUGC_v021')
 }
 
 fn ugc_query_handle(handle u64) !u64 {

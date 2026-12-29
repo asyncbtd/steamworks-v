@@ -4205,9 +4205,13 @@ fn (callback Callback) ugc_app_dependency_changed(id int) ?UGCAppDependencyChang
 }
 
 fn start_manual_dispatch() ! {
+	ensure_manual_dispatch()!
+	C.steam_callback_queue_clear()
+}
+
+fn ensure_manual_dispatch() ! {
 	func := SteamAPIManualDispatchInitFn(bridge.sym('SteamAPI_ManualDispatch_Init')!)
 	func()
-	C.steam_callback_queue_clear()
 }
 
 fn stop_manual_dispatch() {
@@ -4217,9 +4221,29 @@ fn stop_manual_dispatch() {
 fn dispatch_callbacks() {
 	pipe_fn := SteamAPIGetHSteamPipeFn(bridge.sym('SteamAPI_GetHSteamPipe') or { return })
 	pipe := pipe_fn()
+	if pipe != 0 {
+		dispatch_pipe(pipe)
+	}
+	dispatch_game_server_callbacks()
+}
+
+fn dispatch_game_server_callbacks() {
+	pipe_fn := SteamAPIGetHSteamPipeFn(bridge.sym('SteamGameServer_GetHSteamPipe') or { return })
+	pipe := pipe_fn()
 	if pipe == 0 {
 		return
 	}
+	client_pipe_fn := SteamAPIGetHSteamPipeFn(bridge.sym('SteamAPI_GetHSteamPipe') or {
+		dispatch_pipe(pipe)
+		return
+	})
+	if pipe == client_pipe_fn() {
+		return
+	}
+	dispatch_pipe(pipe)
+}
+
+fn dispatch_pipe(pipe i32) {
 	run_frame := SteamAPIManualDispatchRunFrameFn(bridge.sym('SteamAPI_ManualDispatch_RunFrame') or {
 		return
 	})

@@ -16,7 +16,6 @@ module steamworks
 
 import bridge
 
-type SteamAPISteamNetworkingSocketsFn = fn () voidptr
 type SteamAPIISteamNetworkingSocketsCreateListenSocketIPFn = fn (voidptr, voidptr, i32, voidptr) u32
 type SteamAPIISteamNetworkingSocketsConnectByIPAddressFn = fn (voidptr, voidptr, i32, voidptr) u32
 type SteamAPIISteamNetworkingSocketsCreateListenSocketP2PFn = fn (voidptr, i32, i32, voidptr) u32
@@ -601,12 +600,8 @@ pub fn create_fake_udp_port(fake_server_port int) !u64 {
 }
 
 fn steam_networking_sockets() !voidptr {
-	func := SteamAPISteamNetworkingSocketsFn(bridge.sym('SteamAPI_SteamNetworkingSockets_SteamAPI_v013')!)
-	sockets := func()
-	if isnil(sockets) {
-		return error('Steam is not initialized')
-	}
-	return sockets
+	return steam_interface_with_fallback('SteamAPI_SteamNetworkingSockets_SteamAPI_v013',
+		'SteamAPI_SteamGameServerNetworkingSockets_SteamAPI_v013')
 }
 
 fn receive_networking_messages(symbol string, self voidptr, handle u32, max_messages int) ![]NetworkingMessage {

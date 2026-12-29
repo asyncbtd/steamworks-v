@@ -49,7 +49,9 @@ pub fn shutdown() {
 	if !is_ready() {
 		return
 	}
-	stop_manual_dispatch()
+	if !is_game_server_ready() {
+		stop_manual_dispatch()
+	}
 	clear_warning_message_hook()
 	clear_matchmaking_servers()
 	func := SteamAPIShutdownFn(bridge.sym('SteamAPI_Shutdown') or { return })
@@ -86,7 +88,7 @@ pub fn get_persona_name() !string {
 
 // run_callbacks dispatches pending Steamworks callbacks.
 pub fn run_callbacks() {
-	if !is_ready() {
+	if !is_ready() && !is_game_server_ready() {
 		return
 	}
 	dispatch_callbacks()

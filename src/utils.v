@@ -132,7 +132,6 @@ pub:
 	message  string
 }
 
-type SteamAPISteamUtilsFn = fn () voidptr
 type SteamAPIISteamUtilsGetAppIDFn = fn (voidptr) u32
 type SteamAPIISteamUtilsIsOverlayEnabledFn = fn (voidptr) bool
 type SteamAPIISteamUtilsGetIPCountryFn = fn (voidptr) &char
@@ -520,12 +519,7 @@ fn clear_warning_message_hook() {
 }
 
 fn steam_utils() !voidptr {
-	func := SteamAPISteamUtilsFn(bridge.sym('SteamAPI_SteamUtils_v011')!)
-	utils := func()
-	if isnil(utils) {
-		return error('Steam is not initialized')
-	}
-	return utils
+	return steam_interface_with_fallback('SteamAPI_SteamUtils_v011', 'SteamAPI_SteamGameServerUtils_v011')
 }
 
 fn native_string(value &char, missing string) !string {

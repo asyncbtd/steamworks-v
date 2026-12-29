@@ -46,7 +46,6 @@ pub:
 
 const inventory_item_size = 16
 
-type SteamAPISteamInventoryFn = fn () voidptr
 type SteamAPIISteamInventoryGetResultStatusFn = fn (voidptr, i32) i32
 type SteamAPIISteamInventoryGetResultItemsFn = fn (voidptr, i32, voidptr, &u32) bool
 type SteamAPIISteamInventoryGetResultItemPropertyFn = fn (voidptr, i32, u32, &char, &char, &u32) bool
@@ -501,12 +500,7 @@ pub fn inspect_inventory_item(token string) !i32 {
 }
 
 fn steam_inventory() !voidptr {
-	func := SteamAPISteamInventoryFn(bridge.sym('SteamAPI_SteamInventory_v003')!)
-	inventory := func()
-	if isnil(inventory) {
-		return error('Steam is not initialized')
-	}
-	return inventory
+	return steam_interface_with_fallback('SteamAPI_SteamInventory_v003', 'SteamAPI_SteamGameServerInventory_v003')
 }
 
 fn inventory_result(ok bool, result i32, missing string) !i32 {

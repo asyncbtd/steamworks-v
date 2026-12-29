@@ -117,4 +117,10 @@ void steam_server_friends_queue_release(char *name);
 
 void steam_matchmaking_servers_reset(void);
 
+const char *steam_game_server_interface_versions(void);
+void steam_ip_address_set_ipv4(void *addr, uint32_t ip);
+void steam_ip_address_get(const void *addr, uint32_t *ipv4, uint8_t *ipv6, int32_t *kind);
+void steam_game_server_get_public_ip(void *fn, void *self, uint32_t *ipv4, uint8_t *ipv6, int32_t *kind);
+void steam_client_set_local_ip_binding(void *fn, void *self, uint32_t ipv4, const uint8_t *ipv6, int32_t kind, uint16_t port);
+
 #endif

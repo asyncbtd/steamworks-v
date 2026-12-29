@@ -2242,6 +2242,261 @@ fn test_user_api_requires_initialize() {
 	if _ := cancel_server_query(server_query_invalid) {
 		assert false, 'cancel_server_query should fail before initialize'
 	}
+	if _ := get_steam_pipe() {
+		assert false, 'get_steam_pipe should fail before initialize'
+	}
+	if _ := get_steam_user_handle() {
+		assert false, 'get_steam_user_handle should fail before initialize'
+	}
+	if _ := create_steam_pipe() {
+		assert false, 'create_steam_pipe should fail before initialize'
+	}
+	if _ := release_steam_pipe(0) {
+		assert false, 'release_steam_pipe should fail before initialize'
+	}
+	if _ := connect_to_global_user(0) {
+		assert false, 'connect_to_global_user should fail before initialize'
+	}
+	if _ := create_local_user(account_type_anon_game_server) {
+		assert false, 'create_local_user should fail before initialize'
+	}
+	if _ := release_user(0, 0) {
+		assert false, 'release_user should fail before initialize'
+	}
+	if _ := get_client_steam_user(0, 0, '') {
+		assert false, 'get_client_steam_user should fail before initialize'
+	}
+	if _ := get_client_game_server(0, 0, '') {
+		assert false, 'get_client_game_server should fail before initialize'
+	}
+	if _ := set_local_ip_binding(SteamIPAddress{}, 0) {
+		assert false, 'set_local_ip_binding should fail before initialize'
+	}
+	if _ := get_client_steam_friends(0, 0, '') {
+		assert false, 'get_client_steam_friends should fail before initialize'
+	}
+	if _ := get_client_steam_utils(0, '') {
+		assert false, 'get_client_steam_utils should fail before initialize'
+	}
+	if _ := get_client_steam_matchmaking(0, 0, '') {
+		assert false, 'get_client_steam_matchmaking should fail before initialize'
+	}
+	if _ := get_client_steam_matchmaking_servers(0, 0, '') {
+		assert false, 'get_client_steam_matchmaking_servers should fail before initialize'
+	}
+	if _ := get_client_generic_interface(0, 0, steam_user_interface_version) {
+		assert false, 'get_client_generic_interface should fail before initialize'
+	}
+	if _ := get_client_steam_user_stats(0, 0, '') {
+		assert false, 'get_client_steam_user_stats should fail before initialize'
+	}
+	if _ := get_client_game_server_stats(0, 0, '') {
+		assert false, 'get_client_game_server_stats should fail before initialize'
+	}
+	if _ := get_client_steam_apps(0, 0, '') {
+		assert false, 'get_client_steam_apps should fail before initialize'
+	}
+	if _ := get_client_steam_networking(0, 0, '') {
+		assert false, 'get_client_steam_networking should fail before initialize'
+	}
+	if _ := get_client_remote_storage(0, 0, '') {
+		assert false, 'get_client_remote_storage should fail before initialize'
+	}
+	if _ := get_client_screenshots(0, 0, '') {
+		assert false, 'get_client_screenshots should fail before initialize'
+	}
+	if _ := get_client_ipc_call_count() {
+		assert false, 'get_client_ipc_call_count should fail before initialize'
+	}
+	if _ := set_client_warning_message_hook() {
+		assert false, 'set_client_warning_message_hook should fail before initialize'
+	}
+	if _ := shutdown_if_all_pipes_closed() {
+		assert false, 'shutdown_if_all_pipes_closed should fail before initialize'
+	}
+	if _ := get_client_http(0, 0, '') {
+		assert false, 'get_client_http should fail before initialize'
+	}
+	if _ := get_client_controller(0, 0, '') {
+		assert false, 'get_client_controller should fail before initialize'
+	}
+	if _ := get_client_ugc(0, 0, '') {
+		assert false, 'get_client_ugc should fail before initialize'
+	}
+	if _ := get_client_music(0, 0, '') {
+		assert false, 'get_client_music should fail before initialize'
+	}
+	if _ := get_client_html_surface(0, 0, '') {
+		assert false, 'get_client_html_surface should fail before initialize'
+	}
+	if _ := get_client_inventory(0, 0, '') {
+		assert false, 'get_client_inventory should fail before initialize'
+	}
+	if _ := get_client_video(0, 0, '') {
+		assert false, 'get_client_video should fail before initialize'
+	}
+	if _ := get_client_parental_settings(0, 0, '') {
+		assert false, 'get_client_parental_settings should fail before initialize'
+	}
+	if _ := get_client_input(0, 0, '') {
+		assert false, 'get_client_input should fail before initialize'
+	}
+	if _ := get_client_parties(0, 0, '') {
+		assert false, 'get_client_parties should fail before initialize'
+	}
+	if _ := get_client_remote_play(0, 0, '') {
+		assert false, 'get_client_remote_play should fail before initialize'
+	}
+	if _ := get_game_server_pipe() {
+		assert false, 'get_game_server_pipe should fail before initialize'
+	}
+	if _ := get_game_server_user() {
+		assert false, 'get_game_server_user should fail before initialize'
+	}
+	if _ := get_game_server_steam_id() {
+		assert false, 'get_game_server_steam_id should fail before initialize'
+	}
+	if _ := set_game_server_product('steamworks-v') {
+		assert false, 'set_game_server_product should fail before initialize'
+	}
+	if _ := set_game_server_description('steamworks-v') {
+		assert false, 'set_game_server_description should fail before initialize'
+	}
+	if _ := set_game_server_mod_dir('steamworks-v') {
+		assert false, 'set_game_server_mod_dir should fail before initialize'
+	}
+	if _ := set_game_server_dedicated(true) {
+		assert false, 'set_game_server_dedicated should fail before initialize'
+	}
+	if _ := log_on_game_server('token') {
+		assert false, 'log_on_game_server should fail before initialize'
+	}
+	if _ := log_on_game_server_anonymous() {
+		assert false, 'log_on_game_server_anonymous should fail before initialize'
+	}
+	if _ := log_off_game_server() {
+		assert false, 'log_off_game_server should fail before initialize'
+	}
+	if _ := is_game_server_logged_on() {
+		assert false, 'is_game_server_logged_on should fail before initialize'
+	}
+	if _ := is_game_server_vac_secure() {
+		assert false, 'is_game_server_vac_secure should fail before initialize'
+	}
+	if _ := get_game_server_id() {
+		assert false, 'get_game_server_id should fail before initialize'
+	}
+	if _ := was_game_server_restart_requested() {
+		assert false, 'was_game_server_restart_requested should fail before initialize'
+	}
+	if _ := set_game_server_max_player_count(8) {
+		assert false, 'set_game_server_max_player_count should fail before initialize'
+	}
+	if _ := set_game_server_bot_player_count(0) {
+		assert false, 'set_game_server_bot_player_count should fail before initialize'
+	}
+	if _ := set_game_server_name('steamworks-v') {
+		assert false, 'set_game_server_name should fail before initialize'
+	}
+	if _ := set_game_server_map_name('test') {
+		assert false, 'set_game_server_map_name should fail before initialize'
+	}
+	if _ := set_game_server_password_protected(false) {
+		assert false, 'set_game_server_password_protected should fail before initialize'
+	}
+	if _ := set_game_server_spectator_port(0) {
+		assert false, 'set_game_server_spectator_port should fail before initialize'
+	}
+	if _ := set_game_server_spectator_name('steamworks-v') {
+		assert false, 'set_game_server_spectator_name should fail before initialize'
+	}
+	if _ := clear_game_server_key_values() {
+		assert false, 'clear_game_server_key_values should fail before initialize'
+	}
+	if _ := set_game_server_key_value('key', 'value') {
+		assert false, 'set_game_server_key_value should fail before initialize'
+	}
+	if _ := set_game_server_tags('tags') {
+		assert false, 'set_game_server_tags should fail before initialize'
+	}
+	if _ := set_game_server_data('data') {
+		assert false, 'set_game_server_data should fail before initialize'
+	}
+	if _ := set_game_server_region('world') {
+		assert false, 'set_game_server_region should fail before initialize'
+	}
+	if _ := set_game_server_advertise_active(false) {
+		assert false, 'set_game_server_advertise_active should fail before initialize'
+	}
+	if _ := get_game_server_auth_session_ticket() {
+		assert false, 'get_game_server_auth_session_ticket should fail before initialize'
+	}
+	if _ := begin_game_server_auth_session([]u8{}, 0) {
+		assert false, 'begin_game_server_auth_session should fail before initialize'
+	}
+	if _ := end_game_server_auth_session(0) {
+		assert false, 'end_game_server_auth_session should fail before initialize'
+	}
+	if _ := cancel_game_server_auth_ticket(0) {
+		assert false, 'cancel_game_server_auth_ticket should fail before initialize'
+	}
+	if _ := game_server_user_has_license_for_app(0, 480) {
+		assert false, 'game_server_user_has_license_for_app should fail before initialize'
+	}
+	if _ := request_game_server_user_group_status(0, 0) {
+		assert false, 'request_game_server_user_group_status should fail before initialize'
+	}
+	if _ := get_game_server_public_ip() {
+		assert false, 'get_game_server_public_ip should fail before initialize'
+	}
+	if _ := handle_game_server_incoming_packet([]u8{}, 0, 0) {
+		assert false, 'handle_game_server_incoming_packet should fail before initialize'
+	}
+	if _ := get_game_server_outgoing_packet() {
+		assert false, 'get_game_server_outgoing_packet should fail before initialize'
+	}
+	if _ := associate_game_server_with_clan(0) {
+		assert false, 'associate_game_server_with_clan should fail before initialize'
+	}
+	if _ := compute_game_server_new_player_compatibility(0) {
+		assert false, 'compute_game_server_new_player_compatibility should fail before initialize'
+	}
+	if _ := create_game_server_unauthenticated_user() {
+		assert false, 'create_game_server_unauthenticated_user should fail before initialize'
+	}
+	if _ := update_game_server_user_data(0, 'player', 0) {
+		assert false, 'update_game_server_user_data should fail before initialize'
+	}
+	if _ := request_game_server_user_stats(0) {
+		assert false, 'request_game_server_user_stats should fail before initialize'
+	}
+	if _ := get_game_server_user_stat_int(0, 'stat') {
+		assert false, 'get_game_server_user_stat_int should fail before initialize'
+	}
+	if _ := get_game_server_user_stat_float(0, 'stat') {
+		assert false, 'get_game_server_user_stat_float should fail before initialize'
+	}
+	if _ := get_game_server_user_achievement(0, 'ach') {
+		assert false, 'get_game_server_user_achievement should fail before initialize'
+	}
+	if _ := set_game_server_user_stat_int(0, 'stat', 1) {
+		assert false, 'set_game_server_user_stat_int should fail before initialize'
+	}
+	if _ := set_game_server_user_stat_float(0, 'stat', 1.0) {
+		assert false, 'set_game_server_user_stat_float should fail before initialize'
+	}
+	if _ := update_game_server_user_avg_rate_stat(0, 'stat', 1.0, 1.0) {
+		assert false, 'update_game_server_user_avg_rate_stat should fail before initialize'
+	}
+	if _ := set_game_server_user_achievement(0, 'ach') {
+		assert false, 'set_game_server_user_achievement should fail before initialize'
+	}
+	if _ := clear_game_server_user_achievement(0, 'ach') {
+		assert false, 'clear_game_server_user_achievement should fail before initialize'
+	}
+	if _ := store_game_server_user_stats(0) {
+		assert false, 'store_game_server_user_stats should fail before initialize'
+	}
 	run_callbacks()
 	if _ := next_callback() {
 		assert false, 'next_callback should be empty before initialize'
@@ -3205,4 +3460,15 @@ fn test_initialize_without_steam_returns_error() {
 		return
 	}
 	assert false, 'initialize should fail when Steam is not running'
+}
+
+fn test_initialize_game_server_without_steam_returns_error() {
+	if is_running() {
+		return
+	}
+	initialize_game_server(0, 27065, 27066, server_mode_no_authentication, '1.0.0.0') or {
+		assert err.msg().len > 0
+		return
+	}
+	assert false, 'initialize_game_server should fail when Steam is not running'
 }

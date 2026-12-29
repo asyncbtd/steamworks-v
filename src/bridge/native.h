@@ -21,6 +21,8 @@
 
 void steam_native_set_handle(void *handle);
 void *steam_native_handle(void);
+void steam_encrypted_ticket_set_handle(void *handle);
+void *steam_encrypted_ticket_handle(void);
 
 void *steam_callback_msg_new(void);
 void steam_callback_msg_free(void *msg);
@@ -122,5 +124,7 @@ void steam_ip_address_set_ipv4(void *addr, uint32_t ip);
 void steam_ip_address_get(const void *addr, uint32_t *ipv4, uint8_t *ipv6, int32_t *kind);
 void steam_game_server_get_public_ip(void *fn, void *self, uint32_t *ipv4, uint8_t *ipv6, int32_t *kind);
 void steam_client_set_local_ip_binding(void *fn, void *self, uint32_t ipv4, const uint8_t *ipv6, int32_t kind, uint16_t port);
+
+uint32_t steam_app_ticket_get_ownership_data(void *iface, uint32_t app_id, void *buffer, uint32_t buffer_len, uint32_t *app_id_offset, uint32_t *steam_id_offset, uint32_t *signature_offset, uint32_t *signature_len);
 
 #endif
